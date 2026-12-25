@@ -133,7 +133,10 @@ export function Footer() {
               <div className="w-9 h-9 rounded-full bg-[#054335] border border-brand-orange/20 flex items-center justify-center shrink-0 group-hover:bg-brand-orange group-hover:border-brand-orange transition-all text-brand-orange group-hover:text-white">
                 <Phone className="w-4 h-4" />
               </div>
-              <span className="font-medium group-hover:text-white transition-colors">+91 91339 58369</span>
+              <div className="flex flex-col font-medium group-hover:text-white transition-colors">
+                <span>+91 91339 58369</span>
+                <span>+91 96662 00880</span>
+              </div>
             </div>
             <div className="flex items-center gap-3 text-[14px] text-gray-300 group cursor-default">
               <div className="w-9 h-9 rounded-full bg-[#054335] border border-brand-orange/20 flex items-center justify-center shrink-0 group-hover:bg-brand-orange group-hover:border-brand-orange transition-all text-brand-orange group-hover:text-white">
