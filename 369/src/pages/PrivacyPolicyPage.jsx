@@ -107,7 +107,7 @@ export function PrivacyPolicyPage() {
                 Pin -518003<br />
                 Andhra Pradesh, India
               </p>
-              <p className="text-gray-600 mb-1">Phone: +91 90326 75205</p>
+              <p className="text-gray-600 mb-1">Phone: +91 91339 58369</p>
               <p className="text-brand-orange font-medium">Email: ulmgh369@gmail.com</p>
             </div>
           </section>

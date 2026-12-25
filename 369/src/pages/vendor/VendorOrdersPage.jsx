@@ -10,7 +10,7 @@ const FROM_ADDRESS = {
   city: "Koratla",
   state: "Telangana",
   pincode: "",
-  phone: "+91 90326 75205",
+  phone: "+91 91339 58369",
 };
 
 const STATUS_COLORS = {

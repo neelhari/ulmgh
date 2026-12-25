@@ -118,7 +118,7 @@ export function ContactPage() {
                   </div>
                   <div>
                     <p className="text-sm font-bold text-[#022A21] mb-1">Customer Support</p>
-                    <p className="text-sm text-gray-600 font-medium">+91 90326 75205</p>
+                    <p className="text-sm text-gray-600 font-medium">+91 91339 58369</p>
                     <p className="text-xs text-gray-400 mt-0.5">Mon-Sat, 9:00 AM - 6:00 PM</p>
                   </div>
                 </div>

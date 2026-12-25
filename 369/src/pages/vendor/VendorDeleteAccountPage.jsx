@@ -357,7 +357,7 @@ export function VendorDeleteAccountPage() {
             <a href="mailto:ulmgh369@gmail.com" className="text-[#fe6603] font-bold hover:underline">
               ulmgh369@gmail.com
             </a>{' '}
-            or call +91 90326 75205.
+            or call +91 91339 58369.
           </div>
         </div>
       </div>
