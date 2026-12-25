@@ -181,7 +181,7 @@ export function ProductDetailPage() {
       "@type": "Offer",
       "url": productCanonicalUrl,
       "priceCurrency": "INR",
-      "price": finalPrice || product.price || 0,
+      "price": effectivePrice || product.price || 0,
       "priceValidUntil": "2030-12-31",
       "itemCondition": "https://schema.org/NewCondition",
       "availability": (product.stock > 0 || product.stock === undefined || product.stock === null)
@@ -596,16 +596,16 @@ export function ProductDetailPage() {
               exit={{ scale: 0.9, opacity: 0 }} transition={{ type: 'spring', damping: 25, stiffness: 300 }}
               className="w-full max-w-2xl px-4 flex flex-col items-center gap-4"
               onClick={e => e.stopPropagation()}>
-              <img src={mainImg || productImages[0] || PLACEHOLDER} alt={product.name}
+              <img src={mainImg || productImages[0] || '/logo.png'} alt={product.name}
                 className="w-full max-h-[70vh] object-contain rounded-2xl"
-                onError={(e) => { e.target.src = PLACEHOLDER; }} />
+                onError={(e) => { e.target.src = '/logo.png'; }} />
               {productImages.length > 1 && (
                 <div className="flex gap-2 overflow-x-auto hide-scrollbar max-w-full pb-2">
                   {productImages.map((img, i) => (
                     <button key={i} onClick={() => setMainImg(img)}
                       className={`w-14 h-14 rounded-xl border-2 p-0.5 flex-shrink-0 overflow-hidden transition-all ${mainImg === img ? 'border-brand-orange' : 'border-white/20'}`}>
                       <img src={img} alt={`thumb-${i}`} className="w-full h-full object-cover rounded-lg"
-                        onError={(e) => { e.target.src = PLACEHOLDER; }} />
+                        onError={(e) => { e.target.src = '/logo.png'; }} />
                     </button>
                   ))}
                 </div>
