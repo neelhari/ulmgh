@@ -117,6 +117,7 @@ export function ProductCard({ product, layout = 'grid' }) {
   const [imgErr, setImgErr] = useState(false);
 
   const isWishlisted = wishlistItems.includes(product.id);
+  const isOutOfStock = Number(product.stock ?? 0) <= 0 || product.stock_status === 'Out of Stock';
 
   let parsedSizes = [];
   try {
@@ -166,11 +167,13 @@ export function ProductCard({ product, layout = 'grid' }) {
 
   const handleAddToCart = (e) => {
     e.preventDefault(); e.stopPropagation();
+    if (isOutOfStock) return;
     addToCart(product, defaultSize);
   };
 
   const handleBuyNow = (e) => {
     e.preventDefault(); e.stopPropagation();
+    if (isOutOfStock) return;
     addToCart(product, defaultSize);
     navigate('/checkout');
   };
@@ -207,10 +210,16 @@ export function ProductCard({ product, layout = 'grid' }) {
               <span className="text-base font-bold text-gray-900">₹{effectivePrice?.toLocaleString('en-IN')}</span>
               {originalPrice > effectivePrice && <span className="text-xs text-gray-400 line-through">₹{originalPrice?.toLocaleString('en-IN')}</span>}
             </div>
-            <button onClick={handleAddToCart}
-              className="bg-brand-orange hover:bg-orange-600 text-white transition-colors p-2.5 rounded-xl relative z-20 active:scale-95 shadow-sm hover:shadow-md">
-              <ShoppingCart className="w-4 h-4" strokeWidth={2} />
-            </button>
+            {isOutOfStock ? (
+              <span className="text-xs font-bold text-red-600 bg-red-50 border border-red-200 px-2.5 py-1 rounded-lg">
+                Out of Stock
+              </span>
+            ) : (
+              <button onClick={handleAddToCart}
+                className="bg-brand-orange hover:bg-orange-600 text-white transition-colors p-2.5 rounded-xl relative z-20 active:scale-95 shadow-sm hover:shadow-md">
+                <ShoppingCart className="w-4 h-4" strokeWidth={2} />
+              </button>
+            )}
           </div>
         </div>
         <div className="absolute top-3 right-3 flex flex-col gap-2 z-10">
@@ -230,8 +239,12 @@ export function ProductCard({ product, layout = 'grid' }) {
     <div onClick={handleCardClick}
       className="group flex flex-col rounded-[1.5rem] md:rounded-[2rem] overflow-hidden cursor-pointer transition-all duration-500 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.12)] hover:-translate-y-1 h-full relative bg-white border border-gray-100 pb-3">
 
-      {/* Discount badge */}
-      {discountPercent > 0 && (
+      {/* Discount / Out of Stock badge */}
+      {isOutOfStock ? (
+        <div className="absolute top-3 left-3 bg-gray-900/90 text-white text-[10px] md:text-xs font-extrabold px-3 py-1.5 rounded-full z-20 shadow-md tracking-wider">
+          OUT OF STOCK
+        </div>
+      ) : discountPercent > 0 && (
         <div className="absolute top-3 left-3 bg-gradient-to-r from-red-600 to-rose-500 text-white text-[10px] md:text-xs font-extrabold px-3 py-1.5 rounded-full z-20 shadow-md tracking-wider">
           {discountPercent}% OFF
         </div>
@@ -279,20 +292,31 @@ export function ProductCard({ product, layout = 'grid' }) {
         </div>
 
         <div className="mt-auto pt-2 pb-1">
-          <div className="flex gap-2">
-            <button 
-              onClick={handleAddToCart} 
-              className="flex-1 bg-white border border-gray-200 text-gray-800 hover:bg-gray-50 hover:text-brand-orange hover:border-brand-orange/30 font-bold py-2 rounded-xl text-xs md:text-sm transition-all shadow-sm"
+          {isOutOfStock ? (
+            <button
+              type="button"
+              disabled
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+              className="w-full bg-gray-100 border border-gray-200 text-gray-500 font-bold py-2 rounded-xl text-xs md:text-sm cursor-not-allowed"
             >
-              Add to Cart
+              Out of Stock
             </button>
-            <button 
-              onClick={handleBuyNow} 
-              className="flex-1 bg-brand-orange hover:bg-orange-600 text-white font-bold py-2 rounded-xl text-xs md:text-sm transition-all shadow-sm"
-            >
-              Buy Now
-            </button>
-          </div>
+          ) : (
+            <div className="flex gap-2">
+              <button 
+                onClick={handleAddToCart} 
+                className="flex-1 bg-white border border-gray-200 text-gray-800 hover:bg-gray-50 hover:text-brand-orange hover:border-brand-orange/30 font-bold py-2 rounded-xl text-xs md:text-sm transition-all shadow-sm"
+              >
+                Add to Cart
+              </button>
+              <button 
+                onClick={handleBuyNow} 
+                className="flex-1 bg-brand-orange hover:bg-orange-600 text-white font-bold py-2 rounded-xl text-xs md:text-sm transition-all shadow-sm"
+              >
+                Buy Now
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

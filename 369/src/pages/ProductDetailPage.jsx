@@ -27,6 +27,7 @@ export function ProductDetailPage() {
   const [imgError, setImgError] = useState(false);
 
   const isWishlisted = product ? wishlistItems.includes(product.id) : false;
+  const isOutOfStock = product ? (Number(product.stock ?? 0) <= 0 || product.stock_status === 'Out of Stock') : false;
   const relatedProducts = product ? products.filter(p => p.category === product.category && p.id !== product.id).slice(0, 10) : [];
 
   let parsedSizes = [];
@@ -81,11 +82,13 @@ export function ProductDetailPage() {
   }
 
   const handleAddToCart = () => {
+    if (isOutOfStock) return;
     const variantWithColor = { ...selectedSizeObj, color: parsedSizes[selectedVariantIdx]?.color || '' };
     addToCart(product, variantWithColor, quantity);
   };
 
   const handleBuyNow = () => {
+    if (isOutOfStock) return;
     const variantWithColor = { ...selectedSizeObj, color: parsedSizes[selectedVariantIdx]?.color || '' };
     addToCart(product, variantWithColor, quantity);
     navigate('/cart');
@@ -351,13 +354,13 @@ export function ProductDetailPage() {
               title={isWishlisted ? "Remove from Wishlist" : "Add to Wishlist"}>
               <Heart className={`w-6 h-6 ${isWishlisted ? 'fill-red-500 text-red-500' : 'text-gray-500'}`} strokeWidth={isWishlisted ? 0 : 1.5} />
             </button>
-            <button onClick={handleAddToCart}
-              className="flex-[1] border-2 border-brand-orange text-brand-orange font-bold py-4 rounded-2xl text-[15px] flex items-center justify-center gap-2 hover:bg-orange-50 transition-all shadow-sm active:scale-95">
-              <ShoppingCart className="w-5 h-5" /> Add to Cart
+            <button onClick={handleAddToCart} disabled={isOutOfStock}
+              className={`flex-[1] border-2 font-bold py-4 rounded-2xl text-[15px] flex items-center justify-center gap-2 transition-all shadow-sm ${isOutOfStock ? 'border-gray-200 text-gray-400 bg-gray-100 cursor-not-allowed' : 'border-brand-orange text-brand-orange hover:bg-orange-50 active:scale-95'}`}>
+              <ShoppingCart className="w-5 h-5" /> {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
             </button>
-            <button onClick={handleBuyNow}
-              className="flex-[1.4] bg-gradient-to-r from-brand-orange to-yellow-400 text-white font-bold py-4 rounded-2xl text-[15px] flex items-center justify-center gap-2 shadow-md hover:shadow-[0_8px_25px_rgba(254,102,3,0.4)] hover:-translate-y-0.5 transition-all active:scale-95">
-              <Zap className="w-5 h-5 fill-white" /> Buy Now
+            <button onClick={handleBuyNow} disabled={isOutOfStock}
+              className={`flex-[1.4] font-bold py-4 rounded-2xl text-[15px] flex items-center justify-center gap-2 transition-all ${isOutOfStock ? 'bg-gray-200 text-gray-500 cursor-not-allowed shadow-none' : 'bg-gradient-to-r from-brand-orange to-yellow-400 text-white shadow-md hover:shadow-[0_8px_25px_rgba(254,102,3,0.4)] hover:-translate-y-0.5 active:scale-95'}`}>
+              <Zap className={`w-5 h-5 ${isOutOfStock ? '' : 'fill-white'}`} /> {isOutOfStock ? 'Unavailable' : 'Buy Now'}
             </button>
           </div>
         </div>
@@ -396,6 +399,12 @@ export function ProductDetailPage() {
               </div>
             )}
           </div>
+
+          {isOutOfStock && (
+            <div className="mb-5 inline-flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 font-bold text-sm px-4 py-2 rounded-xl">
+              Out of Stock — Currently unavailable
+            </div>
+          )}
 
           {/* Offer badge */}
           {matchingOffer && (
@@ -570,13 +579,13 @@ export function ProductDetailPage() {
           </div>
           <span className="text-[9px] font-bold text-gray-500 uppercase tracking-wide leading-none">{isWishlisted ? 'Saved' : 'Save'}</span>
         </button>
-        <button onClick={handleAddToCart}
-          className="flex-[1.2] bg-white text-gray-900 border-2 border-gray-200 font-bold py-3 rounded-2xl text-[14px] active:scale-95 transition-all hover:bg-gray-50 hover:border-gray-300">
-          Add to Cart
+        <button onClick={handleAddToCart} disabled={isOutOfStock}
+          className={`flex-[1.2] border-2 font-bold py-3 rounded-2xl text-[14px] transition-all ${isOutOfStock ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed' : 'bg-white text-gray-900 border-gray-200 active:scale-95 hover:bg-gray-50 hover:border-gray-300'}`}>
+          {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
         </button>
-        <button onClick={handleBuyNow}
-          className="flex-[1.3] bg-gradient-to-r from-brand-orange to-yellow-500 text-white font-bold py-3 rounded-2xl text-[14px] active:scale-95 transition-all shadow-[0_4px_15px_rgba(254,102,3,0.25)]">
-          Buy Now
+        <button onClick={handleBuyNow} disabled={isOutOfStock}
+          className={`flex-[1.3] font-bold py-3 rounded-2xl text-[14px] transition-all ${isOutOfStock ? 'bg-gray-200 text-gray-500 cursor-not-allowed shadow-none' : 'bg-gradient-to-r from-brand-orange to-yellow-500 text-white active:scale-95 shadow-[0_4px_15px_rgba(254,102,3,0.25)]'}`}>
+          {isOutOfStock ? 'Unavailable' : 'Buy Now'}
         </button>
       </div>
 

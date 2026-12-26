@@ -209,7 +209,6 @@ router.get('/products', async (req, res) => {
       SELECT p.* FROM products p
       WHERE p.is_active = true
       AND COALESCE(p.is_deleted, false) = false
-      AND COALESCE(p.stock, 0) > 0
       AND (
         p.vendor_id IS NULL
         OR EXISTS (
