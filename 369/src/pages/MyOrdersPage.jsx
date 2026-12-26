@@ -106,7 +106,7 @@ export function MyOrdersPage() {
                               <strong style="font-size: 20px; color: #022A21;">ULMGH-369</strong><br>
                               D.No: 70/126-G-3-6-1, Near Beerappa Swamy Temple, Raja Nagar, Kallur, Kurnool<br>
                               Pin -518003, Andhra Pradesh, India<br>
-                              Phone: +91 91339 58369 | Email: ulmgh369@gmail.com<br>
+                              Phone: +91 91339 58369 / +91 96662 00880 | Email: ulmgh369@gmail.com<br>
                           </div>
                       </td>
                       <td class="invoice-title-block">
@@ -130,7 +130,7 @@ export function MyOrdersPage() {
                           D.No: 70/126-G-3-6-1,<br>
                           Near Beerappa Swamy Temple, Raja Nagar, Kallur, Kurnool<br>
                           Pin -518003, Andhra Pradesh, India<br>
-                          <strong>Phone:</strong> +91 91339 58369
+                          <strong>Phone:</strong> +91 91339 58369 / +91 96662 00880
                       </div>
                   </td>
                   <td class="ship-box">

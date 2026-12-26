@@ -378,7 +378,7 @@ export function DeleteAccountPage() {
             <a href="mailto:ulmgh369@gmail.com" className="text-brand-orange font-bold hover:underline">
               ulmgh369@gmail.com
             </a>{' '}
-            or call us at +91 91339 58369.
+            or call us at +91 91339 58369 / +91 96662 00880.
           </div>
         </div>
       </div>
