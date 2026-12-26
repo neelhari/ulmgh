@@ -253,6 +253,11 @@ export function AboutPage() {
                 Pin -518003<br />
                 Andhra Pradesh, India
               </p>
+              <p className="leading-relaxed">
+                <strong className="text-white">Phone:</strong><br />
+                +91 91339 58369<br />
+                +91 96662 00880
+              </p>
               <p className="pt-4 border-t border-white/20">
                 <span className="font-semibold text-white">GSTIN:</span> 
               </p>
