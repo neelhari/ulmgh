@@ -87,6 +87,7 @@ import { VendorSupportPage } from './pages/vendor/VendorSupportPage';
 import { VendorOffersPage } from './pages/vendor/VendorOffersPage';
 import { VendorProductFormPage } from './pages/vendor/VendorProductFormPage';
 import { VendorDeleteAccountPage } from './pages/vendor/VendorDeleteAccountPage';
+import { VendorAboutAppPage } from './pages/vendor/VendorAboutAppPage';
 
 const isVendorApp = import.meta.env.VITE_APP_TARGET === 'vendor';
 
@@ -165,6 +166,7 @@ function AnimatedAppRoutes() {
       <Routes location={location} key={location.pathname}>
         <Route path="/" element={<PageTransition><HomePage /></PageTransition>} />
         <Route path="/about" element={<PageTransition><AboutPage /></PageTransition>} />
+        <Route path="/about-app" element={<PageTransition><VendorAboutAppPage /></PageTransition>} />
         <Route path="/contact" element={<PageTransition><ContactPage /></PageTransition>} />
         <Route path="/shipping-policy" element={<PageTransition><ShippingPolicyPage /></PageTransition>} />
         <Route path="/returns-policy" element={<PageTransition><ReturnsPolicyPage /></PageTransition>} />
@@ -233,6 +235,7 @@ function App() {
               <Route path="/vendor-signup" element={<VendorSignupPage />} />
               <Route path="/vendor-guidelines" element={<VendorGuidelinesPage />} />
               <Route path="/vendor-delete-account" element={<VendorDeleteAccountPage />} />
+              <Route path="/about-app" element={<VendorAboutAppPage />} />
               <Route path="/vendor/*" element={
                 <VendorLayout>
                   <Routes>
@@ -247,6 +250,7 @@ function App() {
                     <Route path="support" element={<VendorSupportPage />} />
                     <Route path="offers" element={<VendorOffersPage />} />
                     <Route path="guidelines" element={<VendorGuidelinesPage />} />
+                    <Route path="about-app" element={<VendorAboutAppPage />} />
                   </Routes>
                 </VendorLayout>
               } />
