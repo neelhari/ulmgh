@@ -185,7 +185,7 @@ export function CheckoutPage() {
     );
   };
 
-  const { offers } = useStoreData();
+  const { offers, fetchData } = useStoreData();
   const checkoutItems = items.map(item => {
     const pricing = calculateProductPricing(item.product, item.variant, offers);
     return {
@@ -308,6 +308,7 @@ export function CheckoutPage() {
       });
 
       if (createOrderData.success) {
+        fetchData();
         setOrderConfirmed(true);
         setTimeout(() => {
           clearCart();
