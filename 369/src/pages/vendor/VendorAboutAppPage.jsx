@@ -239,8 +239,8 @@ export function VendorAboutAppPage() {
               </div>
 
               <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-extrabold leading-[1.12] font-serif tracking-tight">
-                Turn Your Shop Into a{' '}
-                <span className="text-brand-orange">24/7 Digital Storefront</span>
+                Turn Your Shop Into an{' '}
+                <span className="text-brand-orange">Always-On Digital Storefront</span>
               </h1>
 
               <p className="text-gray-200 text-sm sm:text-lg leading-relaxed max-w-2xl">
@@ -359,7 +359,7 @@ export function VendorAboutAppPage() {
             { value: `${f.product_limit || 100}`, label: 'Product Listings Included' },
             { value: `₹${Number(startingPlan.price ?? 1).toFixed(0)}`, label: `${startingPlan.months || 3}-Month Starting Plan` },
             { value: `${f.images_per_product || 100}+`, label: 'Images Per Product' },
-            { value: '24/7', label: 'Mobile Store Control' },
+            { value: '100%', label: 'Mobile Store Control' },
           ].map((stat) => (
             <div key={stat.label} className="p-4 sm:p-6 text-center">
               <p className="text-2xl sm:text-3xl font-black text-[#022A21]">{stat.value}</p>
