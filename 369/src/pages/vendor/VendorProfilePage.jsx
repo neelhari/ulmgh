@@ -2,7 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { User, Store, Mail, Phone, MapPin, CreditCard, CheckCircle2, AlertTriangle, RefreshCw, Edit3, Building2, X, Trash2 } from 'lucide-react';
 import { toast } from 'react-toastify';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { unregisterCurrentDeviceToken } from '../../utils/pushNotifications';
+
+const RazorpayNative = registerPlugin('RazorpayPlugin');
 
 const INDIAN_STATES = [
   'Andaman and Nicobar Islands',
@@ -117,38 +120,59 @@ export function VendorProfilePage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
 
-      const options = {
+      const baseOptions = {
         key: data.key,
         amount: data.order.amount,
         currency: 'INR',
         name: 'ULMGH369',
         description: `${selectedPlan.name} Vendor Subscription`,
         order_id: data.order.id,
-        handler: async (response) => {
-          const subRes = await fetch(`${BACKEND_URL}/subscriptions/subscribe`, {
-            method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              plan_id: selectedPlan.id,
-              payment_id: response.razorpay_payment_id,
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature,
-            }),
-          });
-          const subData = await subRes.json();
-          if (!subRes.ok) return toast.error(subData.error);
-          toast.success('Subscription renewed!');
-          setShowPlans(false);
-          fetchProfile();
-        },
         prefill: { name: vendor?.name, email: vendor?.email, contact: vendor?.phone },
         theme: { color: '#fe6603' },
       };
-      const rzpInstance = new window.Razorpay(options);
-      rzpInstance.on('payment.failed', (response) => {
-        toast.error(`Payment failed: ${response.error?.description || 'Payment was unsuccessful'}`);
-      });
-      rzpInstance.open();
+
+      const completeRenewal = async (response) => {
+        const subRes = await fetch(`${BACKEND_URL}/subscriptions/subscribe`, {
+          method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            plan_id: selectedPlan.id,
+            payment_id: response.razorpay_payment_id,
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature,
+          }),
+        });
+        const subData = await subRes.json();
+        if (!subRes.ok) return toast.error(subData.error);
+        toast.success('Subscription renewed!');
+        setShowPlans(false);
+        fetchProfile();
+      };
+
+      let handledViaNative = false;
+      if (Capacitor.isNativePlatform()) {
+        if (Capacitor.getPlatform() === 'ios') {
+          const CheckoutPlugin = registerPlugin('Checkout');
+          const res = await CheckoutPlugin.open(baseOptions);
+          await completeRenewal(res?.response || res);
+          handledViaNative = true;
+        } else if (Capacitor.getPlatform() === 'android') {
+          const response = await RazorpayNative.open(baseOptions);
+          await completeRenewal(response);
+          handledViaNative = true;
+        }
+      }
+
+      if (!handledViaNative) {
+        const rzpInstance = new window.Razorpay({
+          ...baseOptions,
+          handler: completeRenewal,
+        });
+        rzpInstance.on('payment.failed', (response) => {
+          toast.error(`Payment failed: ${response.error?.description || 'Payment was unsuccessful'}`);
+        });
+        rzpInstance.open();
+      }
     } catch (err) {
       toast.error(err.message);
     } finally {

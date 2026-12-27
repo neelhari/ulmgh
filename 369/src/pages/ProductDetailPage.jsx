@@ -227,7 +227,7 @@ export function ProductDetailPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f5f5] pb-40 md:pb-12">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-[#f5f5f5] pb-40 md:pb-12">
       <SEO
         title={seoTitle}
         description={seoDesc}
@@ -246,7 +246,7 @@ export function ProductDetailPage() {
         {/* Image container */}
         <div className="relative w-full aspect-[3/4] bg-gray-100">
           {/* Back + actions */}
-          <div className="absolute top-0 pt-safe pt-3 left-0 right-0 z-20 flex items-center justify-between px-4">
+          <div className="absolute top-0 pt-safe left-0 right-0 z-20 flex items-center justify-between px-4">
             <button onClick={() => navigate(-1)}
               className="w-11 h-11 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-sm active:scale-95 transition-transform"
               aria-label="Go back">
@@ -468,12 +468,12 @@ export function ProductDetailPage() {
           {/* Delivery */}
           <div className="mb-5 pb-5 border-b border-gray-100">
             <span className="text-sm font-bold text-gray-700 uppercase tracking-wide block mb-3">Delivery</span>
-            <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 mb-3 focus-within:border-[#022A21] transition-colors">
+            <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-xl px-3 sm:px-4 py-3 mb-3 focus-within:border-[#022A21] transition-colors w-full max-w-full">
               <MapPin className="w-4 h-4 text-gray-400 shrink-0" />
               <input type="text" placeholder="Enter pincode to check delivery"
                 value={pincode} onChange={(e) => setPincode(e.target.value)}
-                className="flex-1 outline-none text-sm placeholder-gray-400 font-medium bg-transparent text-gray-900" maxLength={6} />
-              <button className="text-brand-orange font-bold text-sm hover:opacity-80 transition-opacity">Check</button>
+                className="flex-1 min-w-0 w-full outline-none text-sm placeholder-gray-400 font-medium bg-transparent text-gray-900" maxLength={6} />
+              <button className="shrink-0 text-brand-orange font-bold text-sm hover:opacity-80 transition-opacity whitespace-nowrap">Check</button>
             </div>
             <p className="text-sm text-gray-700 font-medium">
               Delivery by <span className="font-bold text-gray-900">{deliveryDate}</span> &nbsp;|&nbsp;

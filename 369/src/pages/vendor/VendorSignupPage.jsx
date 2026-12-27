@@ -3,7 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Mail, Lock, User, Phone, Store, MapPin, ArrowRight, ShieldCheck, CheckCircle2, CreditCard, PlayCircle, X, FileText, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'react-toastify';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import logo from '../../assets/logo.png';
+
+const RazorpayNative = registerPlugin('RazorpayPlugin');
 
 const INDIAN_STATES = [
   'Andaman and Nicobar Islands',
@@ -113,29 +116,50 @@ export function VendorSignupPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
 
-      const options = {
+      const baseOptions = {
         key: data.key,
         amount: data.order.amount,
         currency: 'INR',
         name: 'ULMGH369',
         description: `${selectedPlan.name} Vendor Subscription`,
         order_id: data.order.id,
-        handler: (response) => {
-          setPaymentId(response.razorpay_payment_id);
-          setRazorpayData({
-            order_id: response.razorpay_order_id,
-            payment_id: response.razorpay_payment_id,
-            signature: response.razorpay_signature,
-          });
-          setPaymentDone(true);
-          toast.success('Payment successful!');
-        },
         prefill: { name: `${formData.firstName} ${formData.lastName}`, email: formData.email, contact: formData.phone },
         theme: { color: '#fe6603' },
       };
-      const rzp = new window.Razorpay(options);
-      rzp.on('payment.failed', () => { setError('Payment failed. Please try again.'); });
-      rzp.open();
+
+      const onPaymentSuccess = (response) => {
+        setPaymentId(response.razorpay_payment_id);
+        setRazorpayData({
+          order_id: response.razorpay_order_id,
+          payment_id: response.razorpay_payment_id,
+          signature: response.razorpay_signature,
+        });
+        setPaymentDone(true);
+        toast.success('Payment successful!');
+      };
+
+      let handledViaNative = false;
+      if (Capacitor.isNativePlatform()) {
+        if (Capacitor.getPlatform() === 'ios') {
+          const CheckoutPlugin = registerPlugin('Checkout');
+          const res = await CheckoutPlugin.open(baseOptions);
+          onPaymentSuccess(res?.response || res);
+          handledViaNative = true;
+        } else if (Capacitor.getPlatform() === 'android') {
+          const response = await RazorpayNative.open(baseOptions);
+          onPaymentSuccess(response);
+          handledViaNative = true;
+        }
+      }
+
+      if (!handledViaNative) {
+        const rzp = new window.Razorpay({
+          ...baseOptions,
+          handler: onPaymentSuccess,
+        });
+        rzp.on('payment.failed', () => { setError('Payment failed. Please try again.'); });
+        rzp.open();
+      }
     } catch (err) {
       setError(err.message);
     } finally {
@@ -550,9 +574,6 @@ export function VendorSignupPage() {
                           <FileText className="w-5 h-5 text-[#fe6603] shrink-0" />
                           <h4 className="font-bold text-gray-900 text-sm">Vendor Guidelines & Responsibilities</h4>
                         </div>
-                        <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-orange-200/70 text-[#fe6603] shrink-0">
-                          Revised 21.09.2026
-                        </span>
                       </div>
                       <p className="text-xs text-gray-600 mb-3 leading-relaxed">
                         To maintain customer trust, all vendors must adhere to the 12 operational standards regarding stock accuracy, quality inspection, dispatch SLAs, data privacy, and genuine products.
@@ -574,7 +595,7 @@ export function VendorSignupPage() {
                           className="mt-0.5 w-4 h-4 rounded border-gray-300 text-[#fe6603] focus:ring-[#fe6603]" 
                         />
                         <span className="text-xs text-gray-800 font-medium leading-snug">
-                          I have read, understood, and agree to comply with the <strong>ULMGH-369 Vendor Registration & Operational Guidelines (Revised on 21.09.2026)</strong>.
+                          I have read, understood, and agree to comply with the <strong>ULMGH-369 Vendor Registration & Operational Guidelines</strong>.
                         </span>
                       </label>
                     </div>
@@ -704,9 +725,6 @@ export function VendorSignupPage() {
                     <ShieldCheck className="w-6 h-6" />
                   </div>
                   <div>
-                    <div className="inline-block px-2.5 py-0.5 rounded-full bg-orange-100 text-[#fe6603] text-[10px] font-extrabold uppercase tracking-wider mb-0.5">
-                      Revised on 21.09.2026
-                    </div>
                     <h3 className="font-bold text-lg text-gray-900 leading-tight">
                       Vendor Registration & Operational Guidelines
                     </h3>

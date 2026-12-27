@@ -256,8 +256,8 @@ export function CartPage() {
              ) : (
                 <div className="flex gap-2">
                    <input type="text" value={couponCode} onChange={e => { setCouponCode(e.target.value.toUpperCase()); setCouponError(''); }}
-                      placeholder="Enter coupon code" className="flex-1 border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
-                   <button onClick={handleApplyCoupon} disabled={couponLoading || !couponCode.trim()} className="bg-gray-800 text-white font-bold text-sm px-4 py-2 rounded disabled:opacity-50">APPLY</button>
+                      placeholder="Enter coupon code" className="flex-1 min-w-0 border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
+                   <button onClick={handleApplyCoupon} disabled={couponLoading || !couponCode.trim()} className="shrink-0 bg-gray-800 text-white font-bold text-sm px-4 py-2 rounded disabled:opacity-50">APPLY</button>
                 </div>
              )}
              {couponError && <p className="text-xs text-red-500 mt-2">{couponError}</p>}

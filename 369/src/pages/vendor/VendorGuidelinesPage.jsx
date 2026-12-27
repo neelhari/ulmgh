@@ -14,9 +14,6 @@ export function VendorGuidelinesPage() {
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-brand-orange/10 mb-6">
             <ShieldCheck className="w-8 h-8 text-brand-orange" />
           </div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100 text-[#fe6603] text-xs font-bold tracking-wide uppercase mb-3">
-            Revised on 21.09.2026
-          </div>
           <h1 className="text-3xl md:text-5xl font-extrabold text-[#022A21] mb-4 font-serif">
             Vendor Registration & Operational Guidelines
           </h1>
