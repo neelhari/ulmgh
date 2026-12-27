@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  Smartphone,
   Store,
   PackageCheck,
   Wallet,
@@ -17,6 +16,12 @@ import {
   Layers,
   Image as ImageIcon,
   MessageCircle,
+  Download,
+  Star,
+  ChevronDown,
+  Smartphone,
+  Rocket,
+  IndianRupee,
 } from 'lucide-react';
 
 const PLAY_STORE_URL =
@@ -55,88 +60,108 @@ const FALLBACK_PLANS = [
 const APP_FEATURES = [
   {
     icon: Store,
-    title: 'Complete Storefront Control',
-    desc: 'Launch and manage your digital store from your phone. Add products, variants, sizes, colors, and pricing in minutes.',
+    title: 'Instant Storefront Setup',
+    desc: 'Add products, sizes, colors, and pricing from your phone in minutes—no website or coding needed.',
   },
   {
     icon: PackageCheck,
-    title: 'Real-Time Order Management',
-    desc: 'Receive instant order alerts, update fulfillment statuses, generate invoices, and track deliveries seamlessly.',
+    title: 'Live Order & Dispatch Alerts',
+    desc: 'Get instant push notifications for every order, update statuses, print invoices, and track deliveries.',
   },
   {
     icon: Wallet,
-    title: 'Transparent Wallet & Payouts',
-    desc: 'Monitor every sale, view clear commission breakdowns, and request payouts directly from your vendor wallet.',
+    title: 'Wallet & Direct Bank Payouts',
+    desc: 'See every rupee earned, transparent commission breakdowns, and request payouts anytime.',
   },
   {
     icon: Tag,
-    title: 'Offers, Coupons & Promotions',
-    desc: 'Create storewide or product-specific discounts and coupon codes to boost conversions and repeat buyers.',
+    title: 'Coupons & Offer Campaigns',
+    desc: 'Launch storewide or product-specific discounts and promo codes to drive repeat orders.',
   },
   {
     icon: TrendingUp,
-    title: 'Live Analytics & Insights',
-    desc: 'Track revenue trends, top-selling products, and inventory levels so you never miss a restock.',
-  },
-  {
-    icon: Bell,
-    title: 'Push Notifications & Support',
-    desc: 'Stay updated with instant push alerts for new orders, approvals, and direct vendor support tickets.',
-  },
-];
-
-const VENDOR_BENEFITS = [
-  {
-    icon: Layers,
-    title: 'Zero Technical Setup',
-    text: 'No website hosting or coding required—your storefront, payments, and logistics are ready out of the box.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Verified Seller Trust',
-    text: 'Earn a verified seller badge, customer reviews, and secure Razorpay-powered checkout that builds buyer confidence.',
-  },
-  {
-    icon: ImageIcon,
-    title: 'Rich Media & SEO Built-In',
-    text: 'Showcase up to 100 images and 10 videos per product with built-in SEO metadata to rank in search.',
+    title: 'Real-Time Sales Analytics',
+    desc: 'Track top-selling items, daily revenue, and low-stock alerts before you ever run out.',
   },
   {
     icon: MessageCircle,
-    title: 'Direct Customer & WhatsApp Reach',
-    text: 'Enable WhatsApp inquiry buttons and featured homepage placements to turn local shoppers into loyal customers.',
+    title: 'WhatsApp & Verified Trust',
+    desc: 'Connect directly with buyers via WhatsApp and build credibility with a Verified Seller badge.',
   },
 ];
 
-function PlayStoreButton({ className = '' }) {
+const HOW_IT_WORKS = [
+  {
+    step: '01',
+    icon: Download,
+    title: 'Download ULMGH-369 Vendor',
+    desc: 'Install the official app free from Google Play in seconds on any Android phone.',
+  },
+  {
+    step: '02',
+    icon: Rocket,
+    title: 'Activate Your Free Starting Plan',
+    desc: 'Unlock up to 100 product listings, 8 categories, and rich media uploads for just ₹1 / 3 months.',
+  },
+  {
+    step: '03',
+    icon: IndianRupee,
+    title: 'Sell & Receive Direct Payouts',
+    desc: 'Accept orders, ship across India, and track your earnings straight in your vendor wallet.',
+  },
+];
+
+const FAQS = [
+  {
+    q: 'What is included in the Free Starting Plan?',
+    a: 'You get 3 months of full access for a ₹1 activation fee—including up to 100 products, 8 categories, 100 images & 10 videos per product, 10 featured slots, SEO tools, coupons, analytics, WhatsApp button, and a verified seller badge.',
+  },
+  {
+    q: 'Do I need a website or technical knowledge to use the Vendor App?',
+    a: 'Not at all. Everything—from product uploads and inventory to payments and shipping—is managed inside the ULMGH-369 Vendor app and web Vendor Panel.',
+  },
+  {
+    q: 'How do payouts and commissions work?',
+    a: 'The starting plan carries a flat 10% platform commission on completed sales. Your net earnings appear directly in your Vendor Wallet, where you can request payouts anytime.',
+  },
+  {
+    q: 'Can I manage my store on both mobile and desktop?',
+    a: 'Yes! Your account stays synced across the ULMGH-369 Vendor Android app and the web Vendor Panel so you can run your business from anywhere.',
+  },
+];
+
+function PlayStoreButton({ className = '', compact = false }) {
   return (
     <a
       href={PLAY_STORE_URL}
       target="_blank"
       rel="noopener noreferrer"
-      className={`inline-flex items-center gap-3.5 bg-gray-950 hover:bg-black text-white px-6 py-3.5 rounded-2xl border border-white/15 shadow-xl hover:shadow-2xl hover:-translate-y-0.5 transition-all group ${className}`}
+      className={`inline-flex items-center justify-center gap-3 bg-gray-950 hover:bg-black text-white rounded-2xl border border-white/20 shadow-[0_12px_30px_rgba(0,0,0,0.35)] hover:shadow-[0_16px_36px_rgba(254,102,3,0.28)] active:scale-[0.98] transition-all group ${
+        compact ? 'px-4 py-2.5' : 'px-5 sm:px-6 py-3.5'
+      } ${className}`}
     >
-      <svg viewBox="0 0 24 24" className="w-7 h-7 shrink-0" aria-hidden="true">
+      <svg viewBox="0 0 24 24" className={`${compact ? 'w-6 h-6' : 'w-7 h-7'} shrink-0`} aria-hidden="true">
         <path fill="#4285F4" d="M3.61 1.814L13.793 12 3.61 22.186a1.75 1.75 0 0 1-.61-1.334V3.148c0-.52.23-.998.61-1.334z" />
         <path fill="#34A853" d="M17.207 8.586L13.793 12l3.414 3.414 3.857-2.202c.77-.44.77-1.984 0-2.424l-3.857-2.202z" />
         <path fill="#FBBC05" d="M3.61 22.186L13.793 12l3.414 3.414-12.1 6.91c-.542.31-1.132.253-1.497-.138z" />
         <path fill="#EA4335" d="M17.207 8.586L5.107 1.676c-.542-.31-1.132-.253-1.497.138L13.793 12l3.414-3.414z" />
       </svg>
       <div className="text-left leading-tight">
-        <span className="block text-[10px] uppercase tracking-widest text-gray-300 font-semibold">
+        <span className="block text-[9px] sm:text-[10px] uppercase tracking-widest text-gray-300 font-semibold">
           Get it on
         </span>
-        <span className="block text-base md:text-lg font-extrabold tracking-tight">
+        <span className={`block font-extrabold tracking-tight ${compact ? 'text-sm' : 'text-base sm:text-lg'}`}>
           Google Play
         </span>
       </div>
-      <ExternalLink className="w-4 h-4 text-gray-400 group-hover:text-brand-orange transition-colors ml-1" />
+      <ExternalLink className="w-4 h-4 text-gray-400 group-hover:text-brand-orange transition-colors ml-0.5 shrink-0" />
     </a>
   );
 }
 
 export function VendorAboutAppPage() {
   const [plans, setPlans] = useState(FALLBACK_PLANS);
+  const [openFaq, setOpenFaq] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -172,273 +197,334 @@ export function VendorAboutAppPage() {
   ].filter(Boolean);
 
   return (
-    <div className="min-h-screen bg-[#f7f8f7] text-gray-900">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#022A21] via-[#04392d] to-[#054335] text-white">
-        <div className="absolute -top-24 -right-24 w-96 h-96 bg-brand-orange/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-emerald-400/10 rounded-full blur-3xl pointer-events-none" />
+    <div className="min-h-screen bg-[#f6f7f6] text-gray-900 overflow-x-hidden pb-24 md:pb-0">
+      {/* ── HERO SECTION ── */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#022A21] via-[#043b2e] to-[#064d3c] text-white">
+        <div className="absolute -top-24 -right-24 w-72 sm:w-96 h-72 sm:h-96 bg-brand-orange/25 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 -left-24 w-72 sm:w-80 h-72 sm:h-80 bg-emerald-400/15 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12 py-14 md:py-24 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 pt-8 pb-12 sm:py-16 lg:py-20 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            {/* Left Copy & App Identity */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="lg:col-span-7 space-y-6"
+              transition={{ duration: 0.45 }}
+              className="lg:col-span-7 space-y-5 sm:space-y-6"
             >
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs sm:text-sm font-semibold tracking-wider uppercase text-brand-orange">
-                <Smartphone className="w-4 h-4" />
-                ULMGH-369 Vendor App
+              {/* App Identity Strip */}
+              <div className="flex items-center gap-3.5 sm:gap-4 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3 sm:p-3.5 w-full sm:w-fit">
+                <img
+                  src="/vendor-app-icon.png"
+                  alt="ULMGH-369 Vendor App Icon"
+                  className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl shadow-lg ring-2 ring-white/25 object-cover shrink-0"
+                />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-extrabold text-base sm:text-lg tracking-tight text-white">
+                      ULMGH-369 Vendor
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-brand-orange text-[10px] font-extrabold uppercase tracking-wider text-white">
+                      Official App
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-emerald-100/90 mt-0.5">
+                    Local to Global • Built for Indian Sellers
+                  </p>
+                  <div className="flex items-center gap-1 mt-1 text-xs text-amber-300 font-semibold">
+                    <Star className="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
+                    <span>Free Starting Plan • ₹{Number(startingPlan.price ?? 1).toFixed(0)} for {startingPlan.months || 3} Months</span>
+                  </div>
+                </div>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold leading-tight font-serif">
-                Run Your Entire Store From{' '}
-                <span className="text-brand-orange">Your Pocket</span>
+              <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-extrabold leading-[1.12] font-serif tracking-tight">
+                Turn Your Shop Into a{' '}
+                <span className="text-brand-orange">24/7 Digital Storefront</span>
               </h1>
 
-              <p className="text-gray-200 text-base sm:text-lg md:text-xl leading-relaxed max-w-2xl">
-                The official <strong>ULMGH Vendor</strong> Android app empowers local entrepreneurs,
-                artisans, farmers, weavers, and businesses to list products, manage orders, track
-                earnings, and grow from <strong>Local to Global</strong>—all in one place.
+              <p className="text-gray-200 text-sm sm:text-lg leading-relaxed max-w-2xl">
+                Upload products in minutes, get instant order alerts, manage inventory, and receive
+                direct payouts—right from your Android smartphone with the{' '}
+                <strong>ULMGH-369 Vendor</strong> app.
               </p>
 
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <PlayStoreButton />
+              {/* Primary CTAs — full width on mobile */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+                <PlayStoreButton className="w-full sm:w-auto" />
                 <Link
                   to="/vendor-signup"
-                  className="inline-flex items-center gap-2 px-6 py-4 rounded-2xl bg-brand-orange hover:bg-orange-600 text-white font-bold text-sm sm:text-base shadow-lg hover:shadow-xl transition-all"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-brand-orange hover:bg-orange-600 text-white font-bold text-sm sm:text-base shadow-lg hover:shadow-xl active:scale-[0.98] transition-all"
                 >
-                  Start Selling Now
+                  Create Seller Account
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
 
-              <div className="flex flex-wrap items-center gap-6 pt-3 text-xs sm:text-sm text-gray-300">
+              {/* Quick Trust Pills */}
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 sm:gap-5 pt-1 text-xs sm:text-sm text-gray-200">
                 <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-brand-orange" />
-                  Free Starting Plan Available
+                  <CheckCircle2 className="w-4 h-4 text-brand-orange shrink-0" />
+                  100 Free Products
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-brand-orange" />
-                  Fast Onboarding
+                  <CheckCircle2 className="w-4 h-4 text-brand-orange shrink-0" />
+                  Instant Order Alerts
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-brand-orange" />
+                  <CheckCircle2 className="w-4 h-4 text-brand-orange shrink-0" />
+                  Zero Coding Needed
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-brand-orange shrink-0" />
                   Direct Bank Payouts
                 </span>
               </div>
             </motion.div>
 
-            {/* Right Highlight Card */}
+            {/* Right: Mobile App Preview Frame + Starting Plan Highlight */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className="lg:col-span-5"
+              className="lg:col-span-5 flex justify-center"
             >
-              <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-widest text-brand-orange">
-                    Starting Plan Highlight
-                  </span>
-                  <span className="px-3 py-1 rounded-full bg-emerald-400/20 text-emerald-200 text-xs font-bold border border-emerald-300/30">
-                    {startingPlan.months || 3} Months Validity
+              <div className="w-full max-w-md bg-gradient-to-b from-white/15 to-white/5 backdrop-blur-lg border border-white/20 rounded-[2rem] p-4 sm:p-6 shadow-2xl space-y-4">
+                {/* Mini Phone Header */}
+                <div className="flex items-center justify-between bg-[#022019]/80 rounded-2xl px-4 py-3 border border-white/10">
+                  <div className="flex items-center gap-3">
+                    <img
+                      src="/vendor-app-icon.png"
+                      alt="ULMGH Vendor"
+                      className="w-10 h-10 rounded-xl object-cover shadow"
+                    />
+                    <div>
+                      <p className="text-xs font-bold text-white">Seller Dashboard</p>
+                      <p className="text-[11px] text-emerald-300 flex items-center gap-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" />
+                        Store Live • Verified
+                      </p>
+                    </div>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full bg-brand-orange/20 border border-brand-orange/40 text-brand-orange text-[11px] font-bold">
+                    {startingPlan.name || 'Free'} Plan
                   </span>
                 </div>
 
-                <div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold font-serif text-white">
-                    {startingPlan.name || 'Free'} Vendor Plan
-                  </h2>
-                  <div className="flex items-baseline gap-2 mt-2">
-                    <span className="text-4xl sm:text-5xl font-black text-brand-orange">
+                {/* Mini Metrics Grid */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="bg-white/10 rounded-2xl p-3.5 border border-white/10">
+                    <p className="text-[11px] text-gray-300 uppercase tracking-wider">Starting Fee</p>
+                    <p className="text-2xl sm:text-3xl font-black text-brand-orange mt-0.5">
                       ₹{Number(startingPlan.price ?? 1).toFixed(0)}
-                    </span>
-                    <span className="text-sm text-gray-300">
-                      / {startingPlan.months || 3} months introductory activation
-                    </span>
+                    </p>
+                    <p className="text-[11px] text-emerald-200">{startingPlan.months || 3} Months Access</p>
+                  </div>
+                  <div className="bg-white/10 rounded-2xl p-3.5 border border-white/10">
+                    <p className="text-[11px] text-gray-300 uppercase tracking-wider">Product Limit</p>
+                    <p className="text-2xl sm:text-3xl font-black text-white mt-0.5">
+                      {f.product_limit || 100}
+                    </p>
+                    <p className="text-[11px] text-gray-300">{f.category_limit || 8} Categories</p>
                   </div>
                 </div>
 
-                <ul className="space-y-2.5 text-sm text-gray-100 border-t border-white/15 pt-4">
-                  <li className="flex items-center gap-2.5">
+                {/* Highlight Checklist */}
+                <div className="bg-[#022019]/70 rounded-2xl p-4 border border-white/10 space-y-2 text-xs sm:text-sm text-gray-100">
+                  <div className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-brand-orange shrink-0" />
-                    List up to <strong>{f.product_limit || 100} products</strong> across{' '}
-                    <strong>{f.category_limit || 8} categories</strong>
-                  </li>
-                  <li className="flex items-center gap-2.5">
+                    <span>{f.images_per_product || 100} images &amp; {f.videos_per_product || 10} videos per product</span>
+                  </div>
+                  <div className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-brand-orange shrink-0" />
-                    <strong>{f.images_per_product || 100} images</strong> &amp;{' '}
-                    <strong>{f.videos_per_product || 10} videos</strong> per product
-                  </li>
-                  <li className="flex items-center gap-2.5">
+                    <span>{f.featured_product_limit || 10} homepage featured slots included</span>
+                  </div>
+                  <div className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-brand-orange shrink-0" />
-                    Orders, inventory, coupons, SEO &amp; analytics included
-                  </li>
-                </ul>
+                    <span>Coupons, SEO, analytics &amp; order tracking</span>
+                  </div>
+                </div>
 
-                <PlayStoreButton className="w-full justify-center" />
+                <PlayStoreButton className="w-full" />
               </div>
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* What the Vendor App Offers */}
-      <section className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12 py-14 md:py-20">
-        <div className="text-center max-w-3xl mx-auto mb-12">
+      {/* ── IMPACT STATS STRIP ── */}
+      <section className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 -mt-6 relative z-20">
+        <div className="bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-gray-100 grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-gray-100">
+          {[
+            { value: `${f.product_limit || 100}`, label: 'Product Listings Included' },
+            { value: `₹${Number(startingPlan.price ?? 1).toFixed(0)}`, label: `${startingPlan.months || 3}-Month Starting Plan` },
+            { value: `${f.images_per_product || 100}+`, label: 'Images Per Product' },
+            { value: '24/7', label: 'Mobile Store Control' },
+          ].map((stat) => (
+            <div key={stat.label} className="p-4 sm:p-6 text-center">
+              <p className="text-2xl sm:text-3xl font-black text-[#022A21]">{stat.value}</p>
+              <p className="text-xs sm:text-sm text-gray-500 font-medium mt-1">{stat.label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── 3-STEP HOW IT WORKS ── */}
+      <section className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 pt-12 sm:pt-16 pb-6">
+        <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
           <span className="text-xs font-bold uppercase tracking-widest text-brand-orange">
-            Everything You Need to Sell
+            Launch in Minutes
           </span>
-          <h2 className="text-2xl sm:text-4xl font-extrabold text-[#022A21] mt-2 font-serif">
-            Powerful Tools Inside the ULMGH Vendor App
+          <h2 className="text-2xl sm:text-4xl font-extrabold text-[#022A21] mt-1.5 font-serif">
+            Start Selling in 3 Simple Steps
           </h2>
-          <p className="text-gray-600 mt-3 text-sm sm:text-base">
-            Built for speed and simplicity—manage your entire business workflow right from your
-            Android smartphone or the web Vendor Panel.
-          </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {APP_FEATURES.map((item) => {
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+          {HOW_IT_WORKS.map((item) => {
             const Icon = item.icon;
             return (
               <div
-                key={item.title}
-                className="bg-white rounded-3xl p-6 sm:p-7 border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all"
+                key={item.step}
+                className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 border border-gray-100 shadow-sm flex md:flex-col items-start gap-4"
               >
-                <div className="w-12 h-12 rounded-2xl bg-[#022A21] text-brand-orange flex items-center justify-center mb-5">
-                  <Icon className="w-6 h-6" />
+                <div className="flex items-center gap-3 shrink-0">
+                  <div className="w-12 h-12 rounded-2xl bg-[#022A21] text-brand-orange flex items-center justify-center font-black">
+                    <Icon className="w-6 h-6" />
+                  </div>
+                  <span className="hidden md:inline-block text-xs font-extrabold tracking-widest text-gray-400">
+                    STEP {item.step}
+                  </span>
                 </div>
-                <h3 className="text-lg font-bold text-[#022A21] mb-2">{item.title}</h3>
-                <p className="text-sm text-gray-600 leading-relaxed">{item.desc}</p>
+                <div>
+                  <span className="md:hidden text-[10px] font-extrabold tracking-widest text-brand-orange uppercase">
+                    Step {item.step}
+                  </span>
+                  <h3 className="text-base sm:text-lg font-bold text-[#022A21]">{item.title}</h3>
+                  <p className="text-xs sm:text-sm text-gray-600 mt-1 leading-relaxed">{item.desc}</p>
+                </div>
               </div>
             );
           })}
         </div>
       </section>
 
-      {/* Vendor Panel & Benefits */}
-      <section className="bg-white border-y border-gray-100 py-14 md:py-20">
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-5 space-y-4">
-              <span className="text-xs font-bold uppercase tracking-widest text-brand-orange">
-                Vendor Panel Benefits
-              </span>
-              <h2 className="text-2xl sm:text-4xl font-extrabold text-[#022A21] font-serif leading-tight">
-                Why Sellers Choose ULMGH-369
-              </h2>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed">
-                Whether you are an independent artisan, farmer, wholesaler, or retail brand, the
-                ULMGH Vendor Panel gives you enterprise-grade tools without the overhead.
-              </p>
-              <div className="pt-2 flex flex-wrap gap-3">
-                <Link
-                  to="/vendor-guidelines"
-                  className="inline-flex items-center gap-2 text-sm font-bold text-[#022A21] hover:text-brand-orange transition-colors"
-                >
-                  Read Vendor Guidelines
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-            </div>
-
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
-              {VENDOR_BENEFITS.map((b) => {
-                const Icon = b.icon;
-                return (
-                  <div
-                    key={b.title}
-                    className="p-6 rounded-2xl bg-[#f7f8f7] border border-gray-100 space-y-2.5"
-                  >
-                    <Icon className="w-6 h-6 text-brand-orange" />
-                    <h3 className="font-bold text-[#022A21] text-base">{b.title}</h3>
-                    <p className="text-sm text-gray-600 leading-relaxed">{b.text}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Vendor Subscription Plans */}
-      <section className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12 py-14 md:py-20">
-        <div className="text-center max-w-3xl mx-auto mb-12">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-orange-50 text-brand-orange border border-orange-200 text-xs font-bold uppercase tracking-wider mb-3">
-            <Sparkles className="w-3.5 h-3.5" />
-            Vendor Subscription Plans
-          </div>
-          <h2 className="text-2xl sm:text-4xl font-extrabold text-[#022A21] font-serif">
-            Start Free &amp; Scale With Confidence
+      {/* ── WHAT THE VENDOR APP OFFERS ── */}
+      <section className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-16">
+        <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-12">
+          <span className="text-xs font-bold uppercase tracking-widest text-brand-orange">
+            Everything Inside the App
+          </span>
+          <h2 className="text-2xl sm:text-4xl font-extrabold text-[#022A21] mt-1.5 font-serif">
+            Built for Speed, Growth &amp; Control
           </h2>
-          <p className="text-gray-600 mt-3 text-sm sm:text-base">
-            Every new vendor begins with our generous Free Starting Plan—packed with full catalog,
-            order, marketing, and analytics features.
+          <p className="text-gray-600 mt-2 text-sm sm:text-base">
+            Every tool you need to run a modern online business—packed into one lightweight Android app.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 justify-center">
-          {plans.map((plan, idx) => {
-            const pf = plan.features || {};
-            const isStarting = idx === 0 || String(plan.name).toLowerCase().includes('free');
-            const featureRows = idx === 0
-              ? planHighlights
-              : [
-                  pf.product_limit && `Up to ${pf.product_limit} Products`,
-                  pf.category_limit && `Up to ${pf.category_limit} Categories`,
-                  pf.images_per_product && `${pf.images_per_product} Images per Product`,
-                  pf.videos_per_product && `${pf.videos_per_product} Videos per Product`,
-                  pf.featured_product_limit && `${pf.featured_product_limit} Featured Slots`,
-                  pf.commission_percent && `${pf.commission_percent}% Platform Commission`,
-                  pf.order_management_enabled && 'Order & Inventory Management',
-                  pf.coupons_enabled && 'Coupons & Offers',
-                  pf.seo_enabled && 'Product SEO Tools',
-                  pf.analytics_enabled && 'Analytics Dashboard',
-                  pf.verification_badge_enabled && 'Verified Seller Badge',
-                ].filter(Boolean);
-
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          {APP_FEATURES.map((item) => {
+            const Icon = item.icon;
             return (
               <div
-                key={plan.id || plan.name}
-                className={`rounded-3xl p-7 sm:p-8 flex flex-col justify-between transition-all ${
-                  isStarting
-                    ? 'bg-gradient-to-br from-[#022A21] to-[#054335] text-white shadow-2xl ring-2 ring-brand-orange md:col-span-2 lg:col-span-1'
-                    : 'bg-white text-gray-900 border border-gray-200 shadow-sm'
-                }`}
+                key={item.title}
+                className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all flex sm:block items-start gap-4"
               >
+                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-orange-50 text-brand-orange border border-orange-100 flex items-center justify-center sm:mb-4 shrink-0">
+                  <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
+                </div>
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-4">
-                    <span
-                      className={`text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full ${
-                        isStarting
-                          ? 'bg-brand-orange text-white'
-                          : 'bg-gray-100 text-gray-700'
-                      }`}
-                    >
-                      {isStarting ? 'Recommended Starting Plan' : 'Vendor Plan'}
-                    </span>
-                    <span className={`text-xs font-semibold ${isStarting ? 'text-emerald-200' : 'text-gray-500'}`}>
-                      {plan.months} Months
-                    </span>
+                  <h3 className="text-base sm:text-lg font-bold text-[#022A21] mb-1">{item.title}</h3>
+                  <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">{item.desc}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ── VENDOR SUBSCRIPTION PLANS ── */}
+      <section className="bg-white border-y border-gray-100 py-12 sm:py-16">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12">
+          <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-12">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-orange-50 text-brand-orange border border-orange-200 text-xs font-bold uppercase tracking-wider mb-3">
+              <Sparkles className="w-3.5 h-3.5" />
+              Vendor Subscription Plans
+            </div>
+            <h2 className="text-2xl sm:text-4xl font-extrabold text-[#022A21] font-serif">
+              Start With Our Free Starting Plan
+            </h2>
+            <p className="text-gray-600 mt-2 text-sm sm:text-base">
+              No heavy upfront fees. Launch your store with full features and scale as your sales grow.
+            </p>
+          </div>
+
+          <div className="max-w-4xl mx-auto space-y-6">
+            {plans.map((plan, idx) => {
+              const pf = plan.features || {};
+              const isStarting = idx === 0 || String(plan.name).toLowerCase().includes('free');
+              const featureRows = idx === 0
+                ? planHighlights
+                : [
+                    pf.product_limit && `Up to ${pf.product_limit} Products`,
+                    pf.category_limit && `Up to ${pf.category_limit} Categories`,
+                    pf.images_per_product && `${pf.images_per_product} Images per Product`,
+                    pf.videos_per_product && `${pf.videos_per_product} Videos per Product`,
+                    pf.featured_product_limit && `${pf.featured_product_limit} Featured Slots`,
+                    pf.commission_percent && `${pf.commission_percent}% Platform Commission`,
+                    pf.order_management_enabled && 'Order & Inventory Management',
+                    pf.coupons_enabled && 'Coupons & Offers',
+                    pf.seo_enabled && 'Product SEO Tools',
+                    pf.analytics_enabled && 'Analytics Dashboard',
+                    pf.verification_badge_enabled && 'Verified Seller Badge',
+                  ].filter(Boolean);
+
+              return (
+                <div
+                  key={plan.id || plan.name}
+                  className={`rounded-3xl p-6 sm:p-9 transition-all ${
+                    isStarting
+                      ? 'bg-gradient-to-br from-[#022A21] via-[#043b2e] to-[#054335] text-white shadow-2xl ring-2 ring-brand-orange'
+                      : 'bg-[#f6f7f6] text-gray-900 border border-gray-200'
+                  }`}
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/15">
+                    <div>
+                      <span
+                        className={`inline-block text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2 ${
+                          isStarting
+                            ? 'bg-brand-orange text-white'
+                            : 'bg-gray-200 text-gray-700'
+                        }`}
+                      >
+                        {isStarting ? 'Recommended Starting Plan' : 'Vendor Plan'}
+                      </span>
+                      <h3 className="text-2xl sm:text-3xl font-extrabold font-serif">
+                        {plan.name} Vendor Plan
+                      </h3>
+                    </div>
+
+                    <div className="sm:text-right">
+                      <div className="flex items-baseline sm:justify-end gap-1.5">
+                        <span className={`text-4xl sm:text-5xl font-black ${isStarting ? 'text-brand-orange' : 'text-[#022A21]'}`}>
+                          ₹{Number(plan.price ?? 0).toFixed(0)}
+                        </span>
+                        <span className={`text-sm ${isStarting ? 'text-gray-300' : 'text-gray-500'}`}>
+                          / {plan.months} months
+                        </span>
+                      </div>
+                      <p className={`text-xs mt-1 ${isStarting ? 'text-emerald-200' : 'text-gray-500'}`}>
+                        Introductory store activation
+                      </p>
+                    </div>
                   </div>
 
-                  <h3 className="text-2xl font-extrabold font-serif">{plan.name} Plan</h3>
-                  <div className="flex items-baseline gap-2 mt-3 mb-6">
-                    <span className={`text-4xl font-black ${isStarting ? 'text-brand-orange' : 'text-[#022A21]'}`}>
-                      ₹{Number(plan.price ?? 0).toFixed(0)}
-                    </span>
-                    <span className={`text-sm ${isStarting ? 'text-gray-300' : 'text-gray-500'}`}>
-                      / {plan.months} months
-                    </span>
-                  </div>
-
-                  <ul className="space-y-3 text-sm mb-8">
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm py-6">
                     {featureRows.map((feat) => (
-                      <li key={feat} className="flex items-start gap-2.5">
+                      <li key={feat} className="flex items-center gap-2.5">
                         <CheckCircle2
-                          className={`w-4 h-4 mt-0.5 shrink-0 ${
+                          className={`w-4 h-4 shrink-0 ${
                             isStarting ? 'text-brand-orange' : 'text-emerald-600'
                           }`}
                         />
@@ -446,44 +532,115 @@ export function VendorAboutAppPage() {
                       </li>
                     ))}
                   </ul>
-                </div>
 
-                <div className="space-y-3">
-                  <Link
-                    to="/vendor-signup"
-                    className={`w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl font-bold text-sm transition-all ${
-                      isStarting
-                        ? 'bg-brand-orange hover:bg-orange-600 text-white shadow-lg'
-                        : 'bg-[#022A21] hover:bg-[#054335] text-white'
-                    }`}
-                  >
-                    Get Started with {plan.name}
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
+                  <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                    <PlayStoreButton className="w-full sm:flex-1" />
+                    <Link
+                      to="/vendor-signup"
+                      className={`w-full sm:flex-1 inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl font-bold text-sm sm:text-base transition-all ${
+                        isStarting
+                          ? 'bg-brand-orange hover:bg-orange-600 text-white shadow-lg'
+                          : 'bg-[#022A21] hover:bg-[#054335] text-white'
+                      }`}
+                    >
+                      Get Started with {plan.name}
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  </div>
                 </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── FAQ ACCORDION (MOBILE-FRIENDLY) ── */}
+      <section className="max-w-[920px] mx-auto px-4 sm:px-8 py-12 sm:py-16">
+        <div className="text-center mb-8">
+          <span className="text-xs font-bold uppercase tracking-widest text-brand-orange">
+            Common Questions
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#022A21] mt-1.5 font-serif">
+            Frequently Asked Questions
+          </h2>
+        </div>
+
+        <div className="space-y-3">
+          {FAQS.map((item, idx) => {
+            const isOpen = openFaq === idx;
+            return (
+              <div
+                key={item.q}
+                className="bg-white rounded-2xl border border-gray-200/80 overflow-hidden shadow-sm"
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                  className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left font-bold text-sm sm:text-base text-[#022A21]"
+                >
+                  <span>{item.q}</span>
+                  <ChevronDown
+                    className={`w-5 h-5 text-brand-orange shrink-0 transition-transform duration-200 ${
+                      isOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+                {isOpen && (
+                  <div className="px-5 pb-4 text-xs sm:text-sm text-gray-600 leading-relaxed border-t border-gray-100 pt-3">
+                    {item.a}
+                  </div>
+                )}
               </div>
             );
           })}
         </div>
       </section>
 
-      {/* Bottom CTA Banner */}
-      <section className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12 pb-16 md:pb-24">
-        <div className="bg-gradient-to-r from-[#022A21] to-[#054335] rounded-3xl p-8 sm:p-12 text-white flex flex-col md:flex-row items-center justify-between gap-8 shadow-xl">
-          <div className="space-y-3 max-w-xl text-center md:text-left">
-            <h2 className="text-2xl sm:text-3xl font-extrabold font-serif">
-              Download the ULMGH Vendor App Today
-            </h2>
-            <p className="text-gray-200 text-sm sm:text-base">
-              Get started with the Free Starting Plan, upload your catalog in minutes, and manage
-              every order on the go from Google Play.
-            </p>
+      {/* ── BOTTOM CTA BANNER ── */}
+      <section className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 pb-12 sm:pb-20">
+        <div className="bg-gradient-to-r from-[#022A21] to-[#054335] rounded-3xl p-6 sm:p-10 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
+          <div className="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+            <img
+              src="/vendor-app-icon.png"
+              alt="ULMGH-369 Vendor"
+              className="w-16 h-16 rounded-2xl shadow-lg ring-2 ring-white/20 shrink-0"
+            />
+            <div>
+              <h2 className="text-xl sm:text-3xl font-extrabold font-serif">
+                Ready to Grow With ULMGH-369?
+              </h2>
+              <p className="text-gray-200 text-xs sm:text-base mt-1 max-w-xl">
+                Download the ULMGH-369 Vendor app on Google Play and activate your Free Starting Plan today.
+              </p>
+            </div>
           </div>
-          <div className="shrink-0">
-            <PlayStoreButton />
-          </div>
+          <PlayStoreButton className="w-full md:w-auto shrink-0" />
         </div>
       </section>
+
+      {/* ── MOBILE STICKY DOWNLOAD BAR ── */}
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#022A21]/95 backdrop-blur-md border-t border-white/15 px-3 py-2.5 flex items-center justify-between gap-3 shadow-[0_-8px_24px_rgba(0,0,0,0.2)]">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <img
+            src="/vendor-app-icon.png"
+            alt="ULMGH Vendor"
+            className="w-10 h-10 rounded-xl object-cover shrink-0 ring-1 ring-white/20"
+          />
+          <div className="min-w-0">
+            <p className="text-xs font-extrabold text-white truncate">ULMGH-369 Vendor</p>
+            <p className="text-[10px] text-emerald-200 truncate">Free Starting Plan • Google Play</p>
+          </div>
+        </div>
+        <a
+          href={PLAY_STORE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="shrink-0 inline-flex items-center gap-1.5 bg-brand-orange hover:bg-orange-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-md active:scale-95 transition-all"
+        >
+          <Download className="w-3.5 h-3.5" />
+          Install App
+        </a>
+      </div>
     </div>
   );
 }
