@@ -619,7 +619,7 @@ export function VendorAboutAppPage() {
       </section>
 
       {/* ── MOBILE STICKY DOWNLOAD BAR ── */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#022A21]/95 backdrop-blur-md border-t border-white/15 px-3 py-2.5 flex items-center justify-between gap-3 shadow-[0_-8px_24px_rgba(0,0,0,0.2)]">
+      <div className="md:hidden fixed bottom-[64px] left-0 right-0 z-40 bg-[#022A21]/95 backdrop-blur-md border-t border-white/15 px-3 py-2.5 flex items-center justify-between gap-3 shadow-[0_-8px_24px_rgba(0,0,0,0.2)]">
         <div className="flex items-center gap-2.5 min-w-0">
           <img
             src="/vendor-app-icon.png"
