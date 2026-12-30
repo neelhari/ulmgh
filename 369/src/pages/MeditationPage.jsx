@@ -347,11 +347,9 @@ export function MeditationPage() {
 
                 {activeSession.video_url ? (() => {
                   const embedUrl = getEmbedUrl(activeSession.video_url);
-                  const isMp4 = /\.(mp4|webm)(\?|$)/i.test(activeSession.video_url);
-                  const isAudio = /\.(mp3|wav|m4a|aac|ogg)(\?|$)/i.test(activeSession.video_url);
                   return (
                     <div className="space-y-4 pt-2">
-                      {embedUrl ? (
+                      {embedUrl && (
                         <div className="w-full aspect-video rounded-2xl overflow-hidden bg-black shadow-lg">
                           <iframe
                             src={embedUrl}
@@ -361,30 +359,14 @@ export function MeditationPage() {
                             allowFullScreen
                           />
                         </div>
-                      ) : isMp4 ? (
-                        <video
-                          src={activeSession.video_url}
-                          controls
-                          autoPlay
-                          className="w-full aspect-video rounded-2xl bg-black shadow-lg"
-                        />
-                      ) : isAudio ? (
-                        <div className="bg-white/10 rounded-2xl p-5 backdrop-blur-md">
-                          <audio
-                            src={activeSession.video_url}
-                            controls
-                            autoPlay
-                            className="w-full"
-                          />
-                        </div>
-                      ) : null}
+                      )}
                       <button
                         type="button"
                         onClick={() => openExternalLink(activeSession.video_url)}
                         className="inline-flex items-center justify-center gap-2 bg-white text-[#0f4c3a] font-bold px-6 py-3 rounded-full hover:bg-teal-50 transition-colors shadow-md text-sm"
                       >
                         <PlayCircle className="w-4 h-4" />
-                        Open Media Link
+                        Open Video Link
                         <ExternalLink className="w-4 h-4" />
                       </button>
                     </div>

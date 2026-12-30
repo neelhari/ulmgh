@@ -189,12 +189,12 @@ export function AdminWellbeingPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="md:col-span-3">
-            <label className="block text-xs font-semibold text-gray-600 mb-1">Video or MP3 Audio Link (YouTube, Vimeo, MP4, or MP3 URL) *</label>
+            <label className="block text-xs font-semibold text-gray-600 mb-1">YouTube Video Link *</label>
             <input
               type="url"
               value={form.video_url}
               onChange={(e) => setForm(prev => ({ ...prev, video_url: e.target.value }))}
-              placeholder="https://www.youtube.com/watch?v=... or https://.../meditation.mp3"
+              placeholder="https://www.youtube.com/watch?v=..."
               required
               className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-teal-600"
             />
