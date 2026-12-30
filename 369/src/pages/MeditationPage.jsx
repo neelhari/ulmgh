@@ -16,6 +16,10 @@ function getEmbedUrl(url) {
     if (parsed.hostname.includes('youtube.com')) {
       const v = parsed.searchParams.get('v');
       if (v) return `https://www.youtube.com/embed/${v}?autoplay=1`;
+      if (parsed.pathname.startsWith('/playlist')) {
+        const list = parsed.searchParams.get('list');
+        if (list) return `https://www.youtube.com/embed/videoseries?list=${list}&autoplay=1`;
+      }
       if (parsed.pathname.startsWith('/shorts/')) {
         return `https://www.youtube.com/embed/${parsed.pathname.split('/')[2]}?autoplay=1`;
       }
