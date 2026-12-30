@@ -279,7 +279,7 @@ export function MeditationPage() {
                   <p className="text-gray-600 mb-8 relative z-10">{option.desc}</p>
                 </div>
                 
-                <button className="w-full bg-gray-50 hover:bg-teal-50 text-teal-700 font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition-colors relative z-10 group-hover:bg-teal-600 group-hover:text-white">
+                <button className="w-full bg-gray-50 text-teal-700 font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition-colors relative z-10 group-hover:bg-teal-600 group-hover:text-white hover:bg-teal-700">
                   <PlayCircle className="w-5 h-5" /> {t.startNowBtn}
                 </button>
               </motion.div>
