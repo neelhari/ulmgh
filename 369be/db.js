@@ -31,12 +31,20 @@ pool.connect()
           title VARCHAR(255) NOT NULL,
           duration VARCHAR(80) NOT NULL DEFAULT '10 Min',
           description TEXT NOT NULL DEFAULT '',
-          video_url TEXT NOT NULL,
+          video_url TEXT NOT NULL DEFAULT '',
           display_order INT NOT NULL DEFAULT 0,
           is_active BOOLEAN NOT NULL DEFAULT TRUE,
           created_at TIMESTAMP DEFAULT NOW(),
           updated_at TIMESTAMP DEFAULT NOW()
         );
+        INSERT INTO wellbeing_videos (title, duration, description, video_url, display_order, is_active)
+        SELECT v.title, v.duration, v.description, v.video_url, v.display_order, v.is_active
+        FROM (VALUES
+          ('Quick Refresh', '10 Min', 'Perfect for a short break during a busy day.', '', 1, TRUE),
+          ('Deep Calm', '15 Min', 'Ideal for morning centering or evening relaxation.', '', 2, TRUE),
+          ('Profound Peace', '30 Min', 'A deeper dive into stillness and self-discovery.', '', 3, TRUE)
+        ) AS v(title, duration, description, video_url, display_order, is_active)
+        WHERE NOT EXISTS (SELECT 1 FROM wellbeing_videos);
       `);
     } catch (migErr) {
       console.warn('Startup migration note:', migErr.message);
