@@ -20,6 +20,12 @@ pool.connect()
         ALTER TABLE users ADD COLUMN IF NOT EXISTS apple_id VARCHAR(255);
         ALTER TABLE users ADD COLUMN IF NOT EXISTS google_id VARCHAR(255);
         ALTER TABLE users ADD COLUMN IF NOT EXISTS is_deleted BOOLEAN DEFAULT FALSE;
+        ALTER TABLE vendors ADD COLUMN IF NOT EXISTS business_type VARCHAR(120);
+        ALTER TABLE vendors ADD COLUMN IF NOT EXISTS business_categories JSONB DEFAULT '[]'::jsonb;
+        ALTER TABLE vendors ADD COLUMN IF NOT EXISTS other_business_category VARCHAR(255);
+        ALTER TABLE vendors ADD COLUMN IF NOT EXISTS pan_number VARCHAR(20);
+        ALTER TABLE vendors ADD COLUMN IF NOT EXISTS aadhaar_doc_url TEXT;
+        ALTER TABLE vendors ADD COLUMN IF NOT EXISTS business_doc_urls JSONB DEFAULT '[]'::jsonb;
       `);
     } catch (migErr) {
       console.warn('Startup migration note:', migErr.message);

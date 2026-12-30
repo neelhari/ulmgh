@@ -741,7 +741,9 @@ router.get('/vendors', authMiddleware, adminOnly, async (req, res) => {
              COALESCE(v.bank_verification_status, 'not_provided') as bank_verification_status,
              v.pickup_contact_name, v.pickup_phone, v.pickup_line1, v.pickup_line2,
              v.pickup_city, v.pickup_state, v.pickup_pincode, v.shiprocket_pickup_nickname,
-             v.is_pickup_synced, v.shiprocket_pickup_id, v.pickup_synced_at, v.pickup_sync_error, v.pickup_version
+             v.is_pickup_synced, v.shiprocket_pickup_id, v.pickup_synced_at, v.pickup_sync_error, v.pickup_version,
+             v.business_type, v.business_categories, v.other_business_category,
+             v.pan_number, v.aadhaar_doc_url, v.business_doc_urls
       FROM vendors v
       LEFT JOIN LATERAL (
         SELECT 

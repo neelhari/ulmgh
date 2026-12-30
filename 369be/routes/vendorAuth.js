@@ -3,6 +3,24 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const pool = require('../db');
 const nodemailer = require('nodemailer');
+const multer = require('multer');
+const cloudinary = require('cloudinary').v2;
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
+
+const kycUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const ok = file.mimetype && (file.mimetype.startsWith('image/') || file.mimetype === 'application/pdf');
+    if (ok) cb(null, true);
+    else cb(new Error('Only image or PDF files are allowed'));
+  },
+});
 
 const transporter = nodemailer.createTransport({
   service: 'gmail',
@@ -56,11 +74,44 @@ async function sendVendorPasswordResetOTPEmail(email, otp, name) {
   });
 }
 
+// Public KYC document upload for Vendor Signup (images & PDFs up to 5MB)
+router.post('/upload-kyc', authLimiter, (req, res) => {
+  kycUpload.single('file')(req, res, async (err) => {
+    if (err) {
+      if (err.code === 'LIMIT_FILE_SIZE') {
+        return res.status(400).json({ error: 'File size exceeds 5MB limit' });
+      }
+      return res.status(400).json({ error: err.message || 'File upload error' });
+    }
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: 'No file uploaded' });
+      }
+      const uploadPromise = new Promise((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream(
+          { folder: 'ulmgh369/vendor-kyc', resource_type: 'auto' },
+          (error, result) => {
+            if (error) reject(error);
+            else resolve(result);
+          }
+        );
+        stream.end(req.file.buffer);
+      });
+      const result = await uploadPromise;
+      res.json({ url: result.secure_url, public_id: result.public_id });
+    } catch (uploadErr) {
+      console.error('KYC upload error:', uploadErr);
+      res.status(500).json({ error: 'Failed to upload document' });
+    }
+  });
+});
+
 // Registration
 router.post('/signup', authLimiter, async (req, res) => {
   const {
     name, store_name, email, phone, password, address,
     pickup_contact_name, pickup_phone, pickup_line1, pickup_line2, pickup_city, pickup_state, pickup_pincode,
+    business_type, business_categories, other_business_category, pan_number, aadhaar_doc_url, business_doc_urls,
     plan_id, payment_id, razorpay_order_id, razorpay_payment_id, razorpay_signature
   } = req.body;
   const payId = razorpay_payment_id || payment_id;
@@ -110,10 +161,14 @@ router.post('/signup', authLimiter, async (req, res) => {
 
     const check = await pool.query('SELECT id, status FROM vendors WHERE email = $1', [email]);
     if (check.rows.length > 0) {
-      if (check.rows[0].status !== 'unverified') {
+      if (!['unverified', 'rejected'].includes(check.rows[0].status)) {
         return res.status(400).json({ error: 'Email already exists and is verified/pending.' });
       }
     }
+
+    const normalizedCategories = Array.isArray(business_categories) ? business_categories : [];
+    const normalizedDocs = Array.isArray(business_doc_urls) ? business_doc_urls.filter(Boolean) : [];
+    const normalizedPan = pan_number ? String(pan_number).trim().toUpperCase() : null;
 
     const password_hash = await bcrypt.hash(password, 10);
     const otp = generateOTP();
@@ -124,11 +179,13 @@ router.post('/signup', authLimiter, async (req, res) => {
       const srNickname = structuredPickup ? generateShiprocketNickname(vendorId, structuredPickup.pickup_pincode) : null;
       await pool.query(
         `UPDATE vendors 
-         SET name=$1, store_name=$2, phone=$3, password_hash=$4, address=$5,
+         SET name=$1, store_name=$2, phone=$3, password_hash=$4, address=$5, status='unverified',
              pending_plan_id=$6, pending_payment_id=$7, pending_order_id=$8,
              pickup_contact_name=$9, pickup_phone=$10, pickup_line1=$11, pickup_line2=$12,
-             pickup_city=$13, pickup_state=$14, pickup_pincode=$15, shiprocket_pickup_nickname=COALESCE($16, shiprocket_pickup_nickname)
-         WHERE email=$17`,
+             pickup_city=$13, pickup_state=$14, pickup_pincode=$15, shiprocket_pickup_nickname=COALESCE($16, shiprocket_pickup_nickname),
+             business_type=$17, business_categories=$18, other_business_category=$19,
+             pan_number=$20, aadhaar_doc_url=$21, business_doc_urls=$22
+         WHERE email=$23`,
         [
           name, store_name, phone, password_hash, finalAddress,
           plan_id, payId, orderId,
@@ -140,6 +197,12 @@ router.post('/signup', authLimiter, async (req, res) => {
           structuredPickup?.pickup_state || null,
           structuredPickup?.pickup_pincode || null,
           srNickname,
+          business_type || null,
+          JSON.stringify(normalizedCategories),
+          other_business_category || null,
+          normalizedPan,
+          aadhaar_doc_url || null,
+          JSON.stringify(normalizedDocs),
           email
         ]
       );
@@ -149,8 +212,10 @@ router.post('/signup', authLimiter, async (req, res) => {
           name, store_name, email, phone, password_hash, address, status,
           pending_plan_id, pending_payment_id, pending_order_id,
           pickup_contact_name, pickup_phone, pickup_line1, pickup_line2,
-          pickup_city, pickup_state, pickup_pincode
-        ) VALUES ($1, $2, $3, $4, $5, $6, 'unverified', $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+          pickup_city, pickup_state, pickup_pincode,
+          business_type, business_categories, other_business_category,
+          pan_number, aadhaar_doc_url, business_doc_urls
+        ) VALUES ($1, $2, $3, $4, $5, $6, 'unverified', $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)
         RETURNING id`,
         [
           name, store_name, email, phone, password_hash, finalAddress,
@@ -161,7 +226,13 @@ router.post('/signup', authLimiter, async (req, res) => {
           structuredPickup?.pickup_line2 || null,
           structuredPickup?.pickup_city || null,
           structuredPickup?.pickup_state || null,
-          structuredPickup?.pickup_pincode || null
+          structuredPickup?.pickup_pincode || null,
+          business_type || null,
+          JSON.stringify(normalizedCategories),
+          other_business_category || null,
+          normalizedPan,
+          aadhaar_doc_url || null,
+          JSON.stringify(normalizedDocs)
         ]
       );
       vendorId = insRes.rows[0].id;

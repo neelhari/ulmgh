@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Mail, Lock, User, Phone, Store, MapPin, ArrowRight, ShieldCheck, CheckCircle2, CreditCard, PlayCircle, X, FileText, ExternalLink } from 'lucide-react';
+import { Mail, Lock, User, Phone, Store, MapPin, ArrowRight, ShieldCheck, CheckCircle2, CreditCard, PlayCircle, X, FileText, ExternalLink, Upload, Plus, Trash2, Building2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'react-toastify';
 import { Capacitor, registerPlugin } from '@capacitor/core';
@@ -49,7 +49,38 @@ const INDIAN_STATES = [
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000/api";
 
-const STEP_LABELS = ['Personal', 'Store', 'Plan', 'Verify'];
+const STEP_LABELS = ['Personal', 'Store', 'KYC', 'Plan', 'Verify'];
+
+const BUSINESS_TYPES = [
+  'Farmer',
+  'Individual Seller',
+  'Proprietorship',
+  'Partnership',
+  'Company',
+  'Manufacturer',
+  'Retailer',
+  'Wholesaler',
+  'Handloom Weaver',
+  'Textile Manufacturer',
+  'Handicraft Artisan',
+  'Natural Stone Supplier',
+  'Distributor',
+  'Other',
+];
+
+const BUSINESS_CATEGORIES = [
+  'Agriculture and farm products',
+  'Food and grocery products',
+  'Handlooms and textiles',
+  'Handicrafts and handmade products',
+  'Natural stones and stone products',
+  'Granite, marble, and building stones',
+  'Stone carving and traditional stone crafts',
+  'Lifestyle and home products',
+  'Traditional and culture products',
+  'Spiritual and well-being products',
+  'Other products and services',
+];
 
 const VENDOR_GUIDELINES = [
   { id: 1, title: "Stock Accuracy & Availability", text: "Vendors must fulfil orders using the exact stock quantity, product specifications, and availability status displayed on the platform. If a product becomes unavailable or the displayed stock is exhausted, the vendor must immediately update the product status as “Out of Stock” on the ULMGH-369 platform." },
@@ -89,8 +120,76 @@ export function VendorSignupPage() {
     pickupCity: '', pickupState: 'Telangana',
     pickupPincode: '',
     sameAsOwner: true,
+    businessType: 'Individual Seller',
+    businessCategories: [],
+    otherBusinessCategory: '',
+    panNumber: '',
+    aadhaarDocUrl: '',
+    aadhaarFileName: '',
+    businessDocs: [{ url: '', name: '', uploading: false }],
     otp: ''
   });
+  const [aadhaarUploading, setAadhaarUploading] = useState(false);
+
+  const uploadKycFile = async (file) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    const res = await fetch(`${BACKEND_URL}/vendorAuth/upload-kyc`, {
+      method: 'POST',
+      body: fd,
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to upload document');
+    return data.url;
+  };
+
+  const handleAadhaarUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError('');
+    setAadhaarUploading(true);
+    try {
+      const url = await uploadKycFile(file);
+      setFormData(prev => ({ ...prev, aadhaarDocUrl: url, aadhaarFileName: file.name }));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setAadhaarUploading(false);
+    }
+  };
+
+  const handleBusinessDocUpload = async (idx, e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError('');
+    setFormData(prev => ({
+      ...prev,
+      businessDocs: prev.businessDocs.map((d, i) => (i === idx ? { ...d, uploading: true } : d)),
+    }));
+    try {
+      const url = await uploadKycFile(file);
+      setFormData(prev => ({
+        ...prev,
+        businessDocs: prev.businessDocs.map((d, i) => (i === idx ? { url, name: file.name, uploading: false } : d)),
+      }));
+    } catch (err) {
+      setError(err.message);
+      setFormData(prev => ({
+        ...prev,
+        businessDocs: prev.businessDocs.map((d, i) => (i === idx ? { ...d, uploading: false } : d)),
+      }));
+    }
+  };
+
+  const toggleBusinessCategory = (category) => {
+    setFormData(prev => {
+      const exists = prev.businessCategories.includes(category);
+      const next = exists
+        ? prev.businessCategories.filter(c => c !== category)
+        : [...prev.businessCategories, category];
+      return { ...prev, businessCategories: next };
+    });
+  };
 
   useEffect(() => {
     fetch(`${BACKEND_URL}/subscriptions/plans`)
@@ -214,6 +313,32 @@ export function VendorSignupPage() {
     }
 
     if (step === 3) {
+      if (!formData.storeName.trim()) {
+        return setError('Store / Business Name is required.');
+      }
+      if (!formData.businessType) {
+        return setError('Please select a Business Type.');
+      }
+      if (formData.businessCategories.length === 0) {
+        return setError('Please select at least one Business Category.');
+      }
+      if (formData.businessCategories.includes('Other products and services') && !formData.otherBusinessCategory.trim()) {
+        return setError('Please specify your other products and services.');
+      }
+      const pan = formData.panNumber.trim().toUpperCase();
+      if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan)) {
+        return setError('Please enter a valid 10-character PAN Card Number (e.g. ABCDE1234F).');
+      }
+      if (!formData.aadhaarDocUrl) {
+        return setError('Please upload your Aadhaar Card document.');
+      }
+      if (aadhaarUploading || formData.businessDocs.some(d => d.uploading)) {
+        return setError('Please wait for document upload to finish.');
+      }
+      return setStep(4);
+    }
+
+    if (step === 4) {
       if (!acceptedGuidelines) return setError('You must accept the Vendor Guidelines to continue.');
       if (!paymentDone) return setError('Please complete payment to continue');
       // Submit signup + send OTP
@@ -237,6 +362,14 @@ export function VendorSignupPage() {
           pickup_state: formData.pickupState.trim(),
           pickup_pincode: formData.pickupPincode.trim(),
           address: derivedAddress,
+          business_type: formData.businessType,
+          business_categories: formData.businessCategories,
+          other_business_category: formData.businessCategories.includes('Other products and services')
+            ? formData.otherBusinessCategory.trim()
+            : null,
+          pan_number: formData.panNumber.trim().toUpperCase(),
+          aadhaar_doc_url: formData.aadhaarDocUrl,
+          business_doc_urls: formData.businessDocs.map(d => d.url).filter(Boolean),
           plan_id: selectedPlan.id,
           payment_id: razorpayData.payment_id || paymentId,
           razorpay_order_id: razorpayData.order_id,
@@ -249,7 +382,7 @@ export function VendorSignupPage() {
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to sign up');
-        setStep(4);
+        setStep(5);
       } catch (err) {
         setError(err.message);
       } finally {
@@ -257,7 +390,7 @@ export function VendorSignupPage() {
       }
     }
 
-    if (step === 4) {
+    if (step === 5) {
       setLoading(true);
       try {
         const res = await fetch(`${BACKEND_URL}/vendorAuth/verify-otp`, {
@@ -510,8 +643,164 @@ export function VendorSignupPage() {
               </div>
             )}
 
-            {/* Step 3 — Subscription Plan */}
+            {/* Step 3 — KYC & Business Details */}
             {step === 3 && (
+              <div className="space-y-4">
+                <div className="pb-2 border-b border-gray-100">
+                  <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
+                    <Building2 className="w-4 h-4 text-[#fe6603]" />
+                    KYC Verification &amp; Business Details
+                  </h2>
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    Provide your identity and business details for admin verification.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-gray-600 mb-1">Store / Business Name *</label>
+                    <input
+                      type="text"
+                      name="storeName"
+                      value={formData.storeName}
+                      onChange={handleChange}
+                      required
+                      className="block w-full px-3.5 py-2.5 bg-gray-50/50 border border-gray-200 rounded-[12px] text-gray-900 text-sm focus:bg-white focus:ring-2 focus:ring-[#fe6603]/30 focus:border-[#fe6603]"
+                      placeholder="My Store Name"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-600 mb-1">Business Type *</label>
+                    <select
+                      name="businessType"
+                      value={formData.businessType}
+                      onChange={handleChange}
+                      required
+                      className="block w-full px-3.5 py-2.5 bg-gray-50/50 border border-gray-200 rounded-[12px] text-gray-900 text-sm focus:bg-white focus:ring-2 focus:ring-[#fe6603]/30 focus:border-[#fe6603]"
+                    >
+                      {BUSINESS_TYPES.map(bt => (
+                        <option key={bt} value={bt}>{bt}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1.5">
+                    Business Category (Select all that apply) *
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-52 overflow-y-auto pr-1">
+                    {BUSINESS_CATEGORIES.map((cat, idx) => {
+                      const checked = formData.businessCategories.includes(cat);
+                      return (
+                        <label
+                          key={cat}
+                          className={`flex items-start gap-2 p-2.5 rounded-xl border cursor-pointer text-xs transition-colors ${
+                            checked
+                              ? 'bg-orange-50/70 border-[#fe6603]/40 text-gray-900 font-medium'
+                              : 'bg-gray-50/50 border-gray-200 text-gray-700 hover:bg-gray-50'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleBusinessCategory(cat)}
+                            className="mt-0.5 rounded text-[#fe6603] focus:ring-[#fe6603] h-4 w-4 shrink-0"
+                          />
+                          <span className="leading-snug">{idx + 1}. {cat}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                  {formData.businessCategories.includes('Other products and services') && (
+                    <input
+                      type="text"
+                      name="otherBusinessCategory"
+                      value={formData.otherBusinessCategory}
+                      onChange={handleChange}
+                      placeholder="Enter your other products and services..."
+                      className="mt-2.5 block w-full px-3.5 py-2.5 bg-orange-50/30 border border-[#fe6603]/40 rounded-[12px] text-gray-900 text-sm focus:bg-white focus:ring-2 focus:ring-[#fe6603]/30 focus:border-[#fe6603]"
+                    />
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-gray-100">
+                  <div>
+                    <label className="block text-xs font-medium text-gray-600 mb-1">PAN Card Number *</label>
+                    <input
+                      type="text"
+                      name="panNumber"
+                      maxLength={10}
+                      value={formData.panNumber}
+                      onChange={(e) => setFormData(prev => ({ ...prev, panNumber: e.target.value.toUpperCase() }))}
+                      required
+                      className="block w-full px-3.5 py-2.5 bg-gray-50/50 border border-gray-200 rounded-[12px] text-gray-900 text-sm uppercase tracking-wider focus:bg-white focus:ring-2 focus:ring-[#fe6603]/30 focus:border-[#fe6603]"
+                      placeholder="ABCDE1234F"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-600 mb-1">Aadhaar Card Upload *</label>
+                    <label className="flex items-center justify-between px-3.5 py-2.5 bg-gray-50/50 border border-dashed border-gray-300 rounded-[12px] cursor-pointer hover:border-[#fe6603] text-xs text-gray-600">
+                      <span className="truncate">
+                        {aadhaarUploading
+                          ? 'Uploading...'
+                          : formData.aadhaarFileName || (formData.aadhaarDocUrl ? 'Aadhaar uploaded' : 'Choose Image or PDF...')}
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#fe6603]/10 text-[#fe6603] font-bold shrink-0 ml-2">
+                        <Upload className="w-3.5 h-3.5" />
+                        {formData.aadhaarDocUrl ? 'Change' : 'Upload'}
+                      </span>
+                      <input type="file" accept="image/*,application/pdf" className="hidden" onChange={handleAadhaarUpload} />
+                    </label>
+                  </div>
+                </div>
+
+                <div className="pt-1">
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-medium text-gray-600">
+                      GST Certificate / Business Documents <span className="text-gray-400">(Optional)</span>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setFormData(prev => ({ ...prev, businessDocs: [...prev.businessDocs, { url: '', name: '', uploading: false }] }))}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#fe6603]/10 hover:bg-[#fe6603]/20 text-[#fe6603] text-xs font-bold transition-colors"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Add more
+                    </button>
+                  </div>
+                  <div className="space-y-2">
+                    {formData.businessDocs.map((doc, idx) => (
+                      <div key={idx} className="flex items-center gap-2">
+                        <label className="flex-1 min-w-0 flex items-center justify-between px-3.5 py-2.5 bg-gray-50/50 border border-dashed border-gray-300 rounded-[12px] cursor-pointer hover:border-[#fe6603] text-xs text-gray-600">
+                          <span className="truncate">
+                            {doc.uploading
+                              ? 'Uploading...'
+                              : doc.name || (doc.url ? `Document #${idx + 1} uploaded` : `Upload GST / business document #${idx + 1} (optional)...`)}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-lg bg-gray-200 text-gray-700 font-semibold shrink-0 ml-2">
+                            {doc.url ? 'Change' : 'Browse'}
+                          </span>
+                          <input type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => handleBusinessDocUpload(idx, e)} />
+                        </label>
+                        {formData.businessDocs.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => setFormData(prev => ({ ...prev, businessDocs: prev.businessDocs.filter((_, i) => i !== idx) }))}
+                            className="p-2.5 rounded-[12px] border border-red-200 text-red-500 hover:bg-red-50 shrink-0"
+                            title="Remove document"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Step 4 — Subscription Plan */}
+            {step === 4 && (
               <div className="space-y-4">
                 <div className="text-center mb-2">
                   <CreditCard className="w-10 h-10 text-[#fe6603] mx-auto mb-2" />
@@ -619,8 +908,8 @@ export function VendorSignupPage() {
               </div>
             )}
 
-            {/* Step 4 — OTP */}
-            {step === 4 && (
+            {/* Step 5 — OTP */}
+            {step === 5 && (
               <div className="space-y-4 text-center">
                 <ShieldCheck className="w-16 h-16 text-[#fe6603] mx-auto mb-4" />
                 <h2 className="text-xl font-bold text-gray-900">Verify Your Email</h2>
@@ -634,27 +923,27 @@ export function VendorSignupPage() {
             )}
 
             <div className="flex gap-4 pt-4">
-              {step > 1 && step < 4 && (
+              {step > 1 && step < 5 && (
                 <button type="button" disabled={loading} onClick={() => setStep(s => s - 1)}
                   className="px-6 py-4 border border-gray-200 rounded-[16px] font-bold text-gray-700 hover:bg-gray-50 transition-all disabled:opacity-50">
                   Back
                 </button>
               )}
-              {step === 4 && (
-                <button type="button" disabled={loading} onClick={() => setStep(3)}
+              {step === 5 && (
+                <button type="button" disabled={loading} onClick={() => setStep(4)}
                   className="px-6 py-4 border border-gray-200 rounded-[16px] font-bold text-gray-700 hover:bg-gray-50 transition-all disabled:opacity-50">
                   Back
                 </button>
               )}
-              <button type="submit" disabled={loading || (step === 3 && !paymentDone)}
+              <button type="submit" disabled={loading || (step === 4 && !paymentDone)}
                 className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-[#fe6603] to-[#ff7b23] text-white py-4 rounded-[16px] font-bold text-lg hover:shadow-[0_8px_20px_rgba(254,102,3,0.3)] hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:hover:transform-none disabled:hover:shadow-none">
-                {loading ? 'Processing...' : step === 1 ? 'Continue' : step === 2 ? 'Continue' : step === 3 ? 'Send OTP' : 'Verify & Submit'}
+                {loading ? 'Processing...' : step < 4 ? 'Continue' : step === 4 ? 'Send OTP' : 'Verify & Submit'}
                 {!loading && <ArrowRight className="w-5 h-5" />}
               </button>
             </div>
           </form>
 
-          {step < 4 && (
+          {step < 5 && (
             <p className="mt-8 text-center text-gray-600">
               Already have a vendor account?{' '}
               <Link to="/vendor-login" className="text-[#fe6603] font-medium hover:underline">Sign In</Link>

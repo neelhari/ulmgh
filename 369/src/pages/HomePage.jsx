@@ -91,11 +91,11 @@ const AnimatedBannerCarousel = () => {
   };
 
   return (
-    <div className="relative w-full rounded-2xl my-6">
+    <div className="relative w-full">
       <div 
         ref={scrollRef}
         onScroll={handleScroll}
-        className="flex overflow-x-auto snap-x snap-mandatory hide-scrollbar w-full rounded-2xl shadow-md border border-gray-100 bg-white"
+        className="flex overflow-x-auto snap-x snap-mandatory hide-scrollbar w-full bg-white"
         style={{ scrollBehavior: 'smooth' }}
       >
         {displayBanners.map((banner, idx) => {
@@ -103,11 +103,11 @@ const AnimatedBannerCarousel = () => {
           return (
           <div key={banner.id || idx} onClick={() => handleBannerClick(banner)} className={`w-full shrink-0 snap-center relative ${banner.link_url ? 'cursor-pointer' : ''}`}>
             {isCustom ? (
-               <div className="w-full h-[190px] md:h-[220px] relative overflow-hidden bg-gray-50 flex items-center justify-center">
+               <div className="w-full h-[200px] sm:h-[280px] md:h-[360px] lg:h-[400px] relative overflow-hidden bg-gray-50 flex items-center justify-center">
                  <img src={banner.image_url} alt={banner.title || 'Banner'} className="w-full h-full object-cover" />
                </div>
             ) : (
-            <div className={`w-full h-[190px] md:h-[220px] ${banner.bg} p-5 flex items-center relative overflow-hidden`}>
+            <div className={`w-full h-[200px] sm:h-[280px] md:h-[360px] lg:h-[400px] ${banner.bg} p-5 md:px-12 flex items-center relative overflow-hidden`}>
               
               {/* Background Glow */}
               <div className="absolute top-1/2 right-10 w-40 h-40 bg-white/20 blur-3xl rounded-full transform -translate-y-1/2"></div>
@@ -298,11 +298,12 @@ export function HomePage() {
       />
       <Header variant="home" />
 
+      {/* 1. Hero Banner: Full-Bleed Dynamic Banners */}
+      <div className="animate-section w-full mt-2 md:mt-[68px]">
+        <AnimatedBannerCarousel />
+      </div>
+
       <div className="max-w-lg mx-auto md:max-w-6xl w-full">
-        {/* 1. Hero Banner: Dynamic Banners */}
-        <div className="animate-section px-3 mt-4 md:px-4 md:mt-20">
-          <AnimatedBannerCarousel />
-        </div>
 
         {/* 2. Categories Grid */}
         <div className="animate-section px-2 md:px-3 mt-6 mb-4">
@@ -819,34 +820,61 @@ export function HomePage() {
             );
           })}
 
-          {/* Customer Reviews */}
-          <div className="mb-2 mt-8">
+          {/* Customer Reviews — Continuous Horizontal Marquee */}
+          <div className="mb-2 mt-8 overflow-hidden">
             <div className="text-center mb-8">
               <h3 className="text-2xl md:text-3xl font-bold text-[#022A21] mb-2 font-serif" style={{ fontFamily: 'Georgia, serif' }}>What Our Customers Say</h3>
               <p className="text-gray-500">Trusted by thousands of happy shoppers.</p>
             </div>
 
-            <div className="flex gap-6 overflow-x-auto snap-x hide-scrollbar pb-4 px-2">
-              {[
-                { name: "Priya Sharma", rating: 5, review: "Absolutely in love with the silk saree I bought! The quality is top-notch and the delivery was super fast." },
-                { name: "Anjali Verma", rating: 5, review: "The festive collection is amazing. Bought a lehenga for my sister's wedding and everyone complimented it." },
-                { name: "Sneha Reddy", rating: 4, review: "Great products and good prices. The cotton kurti fits perfectly and is very comfortable." },
-                { name: "Riya Kapoor", rating: 5, review: "ULMGH369 never disappoints. The app is so easy to use and the customer service is excellent." }
-              ].map((rev, idx) => (
-                <div key={idx} className="w-[280px] shrink-0 snap-start bg-white p-6 rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.04)] border border-gray-100 flex flex-col justify-between">
-                  <div>
-                    <div className="flex gap-1 mb-3 text-brand-orange text-lg">
-                      {'★'.repeat(rev.rating)}{'☆'.repeat(5 - rev.rating)}
-                    </div>
-                    <p className="text-sm text-gray-600 leading-relaxed italic">"{rev.review}"</p>
-                  </div>
-                  <div className="mt-4 pt-4 border-t border-gray-100">
-                    <p className="font-bold text-gray-900 text-sm">{rev.name}</p>
-                    <p className="text-xs text-gray-400">Verified Buyer</p>
+            <style>{`
+              @keyframes ulmgh-reviews-marquee {
+                0% { transform: translateX(0); }
+                100% { transform: translateX(-50%); }
+              }
+              .ulmgh-reviews-track {
+                display: flex;
+                width: max-content;
+                animation: ulmgh-reviews-marquee 38s linear infinite;
+              }
+              .ulmgh-reviews-marquee-wrap:hover .ulmgh-reviews-track,
+              .ulmgh-reviews-marquee-wrap:active .ulmgh-reviews-track {
+                animation-play-state: paused;
+              }
+            `}</style>
+
+            {(() => {
+              const customerReviews = [
+                { name: "Ramesh Babu", city: "Kurnool, AP", rating: 5, review: "Ordered groceries and pooja essentials for home. Everything arrived neatly packed and on time. Very reliable platform." },
+                { name: "Kavitha Rao", city: "Hyderabad, TS", rating: 5, review: "Bought a handloom cotton saree directly from a local weaver here. Authentic fabric and reasonable pricing." },
+                { name: "Suresh Kumar", city: "Vijayawada, AP", rating: 4, review: "Good experience ordering daily household items. Tracking was clear and delivery partner was polite." },
+                { name: "Meenakshi Devi", city: "Guntur, AP", rating: 5, review: "The app is simple to use even for my parents. Genuine products from local sellers and prompt support on WhatsApp." },
+                { name: "Vikram Nair", city: "Bengaluru, KA", rating: 5, review: "Great initiative supporting local artisans and small businesses. My handicraft order reached in perfect condition." },
+                { name: "Lakshmi Narayana", city: "Tirupati, AP", rating: 5, review: "Ordered farm-fresh spices and dry fruits. Quality is much better than regular supermarkets and prices are fair." },
+                { name: "Deepika Joshi", city: "Pune, MH", rating: 5, review: "Loved the traditional brass decor items I picked up. Packaging was super secure with zero damage." },
+                { name: "Arjun Reddy", city: "Warangal, TS", rating: 4, review: "Smooth checkout and quick delivery. Really like that we can discover authentic regional products in one place." }
+              ];
+              return (
+                <div className="ulmgh-reviews-marquee-wrap overflow-hidden pb-4">
+                  <div className="ulmgh-reviews-track gap-5 px-2">
+                    {[...customerReviews, ...customerReviews].map((rev, idx) => (
+                      <div key={idx} className="w-[275px] md:w-[300px] shrink-0 bg-white p-6 rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.04)] border border-gray-100 flex flex-col justify-between">
+                        <div>
+                          <div className="flex gap-1 mb-3 text-brand-orange text-lg">
+                            {'★'.repeat(rev.rating)}{'☆'.repeat(5 - rev.rating)}
+                          </div>
+                          <p className="text-sm text-gray-600 leading-relaxed italic">"{rev.review}"</p>
+                        </div>
+                        <div className="mt-4 pt-4 border-t border-gray-100">
+                          <p className="font-bold text-gray-900 text-sm">{rev.name}</p>
+                          <p className="text-xs text-gray-400">Verified Buyer &middot; {rev.city}</p>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
-              ))}
-            </div>
+              );
+            })()}
           </div>
 
           {/* Premium Bottom Features Block */}

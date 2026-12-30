@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Store, CheckCircle, XCircle, Search, Mail, Phone, MapPin, User } from 'lucide-react';
+import { Store, CheckCircle, XCircle, Search, Mail, Phone, MapPin, User, Eye, X, FileText, ExternalLink, Building2, ShieldCheck } from 'lucide-react';
 import { toast } from 'react-toastify';
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000/api";
@@ -8,6 +8,7 @@ export function AdminVendorRequestsPage() {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedRequest, setSelectedRequest] = useState(null);
 
   const fetchRequests = async () => {
     try {
@@ -153,7 +154,14 @@ export function AdminVendorRequestsPage() {
                 </div>
               </div>
 
-              <div className="flex gap-3 pt-4 border-t border-gray-100">
+              <div className="flex flex-wrap gap-2.5 pt-4 border-t border-gray-100">
+                <button
+                  type="button"
+                  onClick={() => setSelectedRequest(request)}
+                  className="flex items-center justify-center gap-1.5 px-4 py-2 border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium text-sm"
+                >
+                  <Eye className="w-4 h-4" /> View Details
+                </button>
                 <button
                   onClick={() => handleUpdateStatus(request.id, 'rejected')}
                   className="flex-1 flex items-center justify-center gap-2 px-4 py-2 border border-red-200 text-red-600 rounded-lg hover:bg-red-50 transition-colors font-medium"
@@ -169,6 +177,169 @@ export function AdminVendorRequestsPage() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Vendor KYC & Details Modal */}
+      {selectedRequest && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4" onClick={() => setSelectedRequest(null)}>
+          <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-100" onClick={(e) => e.stopPropagation()}>
+            <div className="sticky top-0 bg-white px-6 py-4 border-b border-gray-100 flex items-center justify-between z-10">
+              <div className="flex items-center gap-2.5">
+                <Store className="w-5 h-5 text-[#fe6603]" />
+                <h2 className="text-lg font-bold text-gray-900">{selectedRequest.store_name} — Application Details</h2>
+              </div>
+              <button type="button" onClick={() => setSelectedRequest(null)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-5 text-sm">
+              {/* Personal & Store */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-xl border border-gray-100">
+                <div>
+                  <p className="text-xs text-gray-500">Applicant Name</p>
+                  <p className="font-semibold text-gray-900">{selectedRequest.name}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500">Store / Business Name</p>
+                  <p className="font-semibold text-gray-900">{selectedRequest.store_name}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500">Email</p>
+                  <p className="font-semibold text-gray-900 break-all">{selectedRequest.email}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500">Phone</p>
+                  <p className="font-semibold text-gray-900">{selectedRequest.phone}</p>
+                </div>
+              </div>
+
+              {/* Business Details */}
+              <div className="space-y-3 bg-gray-50 p-4 rounded-xl border border-gray-100">
+                <h3 className="font-bold text-gray-900 flex items-center gap-2">
+                  <Building2 className="w-4 h-4 text-[#fe6603]" /> Business Details
+                </h3>
+                <div>
+                  <p className="text-xs text-gray-500">Business Type</p>
+                  <p className="font-semibold text-gray-900">{selectedRequest.business_type || 'Not provided'}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 mb-1.5">Business Categories</p>
+                  {(() => {
+                    let cats = [];
+                    try {
+                      cats = Array.isArray(selectedRequest.business_categories)
+                        ? selectedRequest.business_categories
+                        : JSON.parse(selectedRequest.business_categories || '[]');
+                    } catch { cats = []; }
+                    return cats.length > 0 ? (
+                      <div className="flex flex-wrap gap-1.5">
+                        {cats.map((c, i) => (
+                          <span key={i} className="px-2.5 py-1 rounded-full bg-orange-50 border border-orange-200 text-xs font-medium text-gray-800">
+                            {c}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-gray-500">Not provided</p>
+                    );
+                  })()}
+                  {selectedRequest.other_business_category && (
+                    <p className="text-xs text-gray-700 mt-2">
+                      <span className="font-semibold">Other specified:</span> {selectedRequest.other_business_category}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* KYC & Documents */}
+              <div className="space-y-3 bg-gray-50 p-4 rounded-xl border border-gray-100">
+                <h3 className="font-bold text-gray-900 flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-[#fe6603]" /> KYC &amp; Identity Documents
+                </h3>
+                <div>
+                  <p className="text-xs text-gray-500">PAN Card Number</p>
+                  <p className="font-mono font-bold text-gray-900 tracking-wider">{selectedRequest.pan_number || 'Not provided'}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 mb-1">Aadhaar Card Document</p>
+                  {selectedRequest.aadhaar_doc_url ? (
+                    <a
+                      href={selectedRequest.aadhaar_doc_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-xs font-semibold text-[#fe6603] hover:bg-orange-50"
+                    >
+                      <FileText className="w-4 h-4" /> View Aadhaar Document <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  ) : (
+                    <p className="text-xs text-gray-500">Not uploaded</p>
+                  )}
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 mb-1">GST / Business Documents</p>
+                  {(() => {
+                    let docs = [];
+                    try {
+                      docs = Array.isArray(selectedRequest.business_doc_urls)
+                        ? selectedRequest.business_doc_urls
+                        : JSON.parse(selectedRequest.business_doc_urls || '[]');
+                    } catch { docs = []; }
+                    return docs.length > 0 ? (
+                      <div className="flex flex-wrap gap-2">
+                        {docs.map((url, idx) => (
+                          <a
+                            key={idx}
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-xs font-semibold text-gray-800 hover:border-[#fe6603] hover:text-[#fe6603]"
+                          >
+                            <FileText className="w-4 h-4" /> Document #{idx + 1} <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-gray-500">None uploaded (Optional)</p>
+                    );
+                  })()}
+                </div>
+              </div>
+
+              {/* Warehouse Address */}
+              <div className="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                <p className="text-xs font-bold text-[#fe6603] mb-1 flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5" /> Pickup / Warehouse Address
+                </p>
+                {selectedRequest.pickup_line1 ? (
+                  <div className="text-xs text-gray-700 space-y-0.5">
+                    <p className="font-medium text-gray-900">{selectedRequest.pickup_line1}</p>
+                    {selectedRequest.pickup_line2 && <p>{selectedRequest.pickup_line2}</p>}
+                    <p>{selectedRequest.pickup_city}, {selectedRequest.pickup_state} — {selectedRequest.pickup_pincode}</p>
+                    <p className="text-gray-500 pt-1">Contact: {selectedRequest.pickup_contact_name || selectedRequest.name} &middot; {selectedRequest.pickup_phone || selectedRequest.phone}</p>
+                  </div>
+                ) : (
+                  <p className="text-xs text-gray-700">{selectedRequest.address || 'No address provided'}</p>
+                )}
+              </div>
+            </div>
+
+            <div className="sticky bottom-0 bg-white px-6 py-4 border-t border-gray-100 flex gap-3">
+              <button
+                onClick={() => { const id = selectedRequest.id; setSelectedRequest(null); handleUpdateStatus(id, 'rejected'); }}
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 border border-red-200 text-red-600 rounded-xl hover:bg-red-50 font-semibold"
+              >
+                <XCircle className="w-5 h-5" /> Reject
+              </button>
+              <button
+                onClick={() => { const id = selectedRequest.id; setSelectedRequest(null); handleUpdateStatus(id, 'approved'); }}
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-green-500 text-white rounded-xl hover:bg-green-600 font-semibold"
+              >
+                <CheckCircle className="w-5 h-5" /> Approve
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
