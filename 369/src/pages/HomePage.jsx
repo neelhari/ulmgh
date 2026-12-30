@@ -299,7 +299,7 @@ export function HomePage() {
       <Header variant="home" />
 
       {/* 1. Hero Banner: Full-Bleed Dynamic Banners */}
-      <div className="animate-section w-full mt-2 md:mt-[68px]">
+      <div className="animate-section w-full mt-0">
         <AnimatedBannerCarousel />
       </div>
 

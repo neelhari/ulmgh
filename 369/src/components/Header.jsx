@@ -158,35 +158,45 @@ function OffersDropdown() {
 
 function DesktopFullHeader({ cartCount, wishlistCount, token, user, handleLogout, hideSearch, localSearch, handleSearchChange, handleSearchEnter, searchResults, setLocalSearch }) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const navLinkClass = (active, activeColor = 'text-brand-orange') =>
+    `text-[14px] lg:text-[15px] font-bold transition-all relative group whitespace-nowrap ${
+      active ? activeColor : 'text-gray-900 hover:text-brand-orange'
+    }`;
+  const navUnderlineClass = (active, color = 'bg-brand-orange') =>
+    `absolute -bottom-1.5 h-0.5 ${color} transition-all duration-300 ease-out ${
+      active ? 'w-full left-0' : 'left-1/2 w-0 group-hover:w-full group-hover:left-0'
+    }`;
+
   return (
     <>
-      <div className="h-[90px] lg:h-[110px] hidden md:block" />
+      <div className="h-[84px] lg:h-[104px] hidden md:block" />
       <header className="fixed top-0 left-0 z-50 w-full bg-white/95 backdrop-blur-sm border-b border-gray-100 shadow-md px-6 md:px-10 lg:px-12 py-2 hidden md:block transition-all duration-300">
         <div className="w-full max-w-[1600px] mx-auto flex items-center justify-between gap-4">
 
           {/* Navigation Links */}
           <nav className="flex-1 hidden lg:flex items-center justify-start gap-4 xl:gap-6">
-            <Link to="/" className="text-[14px] lg:text-[15px] font-bold text-gray-900 hover:text-brand-orange transition-all relative group whitespace-nowrap">
+            <Link to="/" className={navLinkClass(pathname === '/')}>
               Home
-              <span className="absolute -bottom-1.5 left-1/2 w-0 h-0.5 bg-brand-orange group-hover:w-full group-hover:left-0 transition-all duration-300 ease-out"></span>
+              <span className={navUnderlineClass(pathname === '/')}></span>
             </Link>
             <CategoriesDropdown />
             <OffersDropdown />
-            <Link to="/about" className="text-[14px] lg:text-[15px] font-bold text-gray-900 hover:text-brand-orange transition-all relative group whitespace-nowrap">
+            <Link to="/about" className={navLinkClass(pathname === '/about')}>
               About
-              <span className="absolute -bottom-1.5 left-1/2 w-0 h-0.5 bg-brand-orange group-hover:w-full group-hover:left-0 transition-all duration-300 ease-out"></span>
+              <span className={navUnderlineClass(pathname === '/about')}></span>
             </Link>
-            <Link to="/meditation" className="text-[14px] lg:text-[15px] font-bold text-teal-700 hover:text-teal-500 transition-all relative group whitespace-nowrap">
+            <Link to="/meditation" className={`${navLinkClass(pathname === '/meditation', 'text-teal-700')} hover:text-teal-600`}>
               Well-being
-              <span className="absolute -bottom-1.5 left-1/2 w-0 h-0.5 bg-teal-500 group-hover:w-full group-hover:left-0 transition-all duration-300 ease-out"></span>
+              <span className={navUnderlineClass(pathname === '/meditation', 'bg-teal-600')}></span>
             </Link>
-            <Link to="/contact" className="text-[14px] lg:text-[15px] font-bold text-gray-900 hover:text-brand-orange transition-all relative group whitespace-nowrap">
+            <Link to="/contact" className={navLinkClass(pathname === '/contact')}>
               Contact
-              <span className="absolute -bottom-1.5 left-1/2 w-0 h-0.5 bg-brand-orange group-hover:w-full group-hover:left-0 transition-all duration-300 ease-out"></span>
+              <span className={navUnderlineClass(pathname === '/contact')}></span>
             </Link>
-            <Link to="/my-orders" className="text-[14px] lg:text-[15px] font-bold text-gray-900 hover:text-brand-orange transition-all relative group whitespace-nowrap">
+            <Link to="/my-orders" className={navLinkClass(pathname === '/my-orders')}>
               Orders
-              <span className="absolute -bottom-1.5 left-1/2 w-0 h-0.5 bg-brand-orange group-hover:w-full group-hover:left-0 transition-all duration-300 ease-out"></span>
+              <span className={navUnderlineClass(pathname === '/my-orders')}></span>
             </Link>
           </nav>
 

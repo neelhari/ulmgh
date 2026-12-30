@@ -1087,4 +1087,74 @@ router.put('/product-requests/:id/reject', authMiddleware, adminOnly, async (req
   }
 });
 
+// --- Well-being & Meditation Videos ---
+router.get('/wellbeing', authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const result = await pool.query('SELECT * FROM wellbeing_videos ORDER BY display_order ASC, id ASC');
+    res.json({ sessions: result.rows });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.post('/wellbeing', authMiddleware, adminOnly, async (req, res) => {
+  const { title, duration, description, video_url, display_order, is_active } = req.body;
+  if (!title || !video_url) {
+    return res.status(400).json({ error: 'Title and video URL are required' });
+  }
+  try {
+    const result = await pool.query(
+      `INSERT INTO wellbeing_videos (title, duration, description, video_url, display_order, is_active)
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+      [
+        String(title).trim(),
+        String(duration || '10 Min').trim(),
+        String(description || '').trim(),
+        String(video_url).trim(),
+        Number.isFinite(Number(display_order)) ? Number(display_order) : 0,
+        is_active !== false,
+      ]
+    );
+    res.json({ session: result.rows[0] });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.put('/wellbeing/:id', authMiddleware, adminOnly, async (req, res) => {
+  const { title, duration, description, video_url, display_order, is_active } = req.body;
+  if (!title || !video_url) {
+    return res.status(400).json({ error: 'Title and video URL are required' });
+  }
+  try {
+    const result = await pool.query(
+      `UPDATE wellbeing_videos
+       SET title=$1, duration=$2, description=$3, video_url=$4, display_order=$5, is_active=$6, updated_at=NOW()
+       WHERE id=$7 RETURNING *`,
+      [
+        String(title).trim(),
+        String(duration || '10 Min').trim(),
+        String(description || '').trim(),
+        String(video_url).trim(),
+        Number.isFinite(Number(display_order)) ? Number(display_order) : 0,
+        is_active !== false,
+        req.params.id,
+      ]
+    );
+    if (result.rows.length === 0) return res.status(404).json({ error: 'Session not found' });
+    res.json({ session: result.rows[0] });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.delete('/wellbeing/:id', authMiddleware, adminOnly, async (req, res) => {
+  try {
+    await pool.query('DELETE FROM wellbeing_videos WHERE id=$1', [req.params.id]);
+    res.json({ message: 'Well-being session deleted' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 module.exports = router;

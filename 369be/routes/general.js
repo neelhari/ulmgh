@@ -727,4 +727,17 @@ router.get('/vendors', async (req, res) => {
   }
 });
 
+// GET /api/general/wellbeing
+router.get('/wellbeing', async (req, res) => {
+  try {
+    const result = await pool.query(
+      'SELECT * FROM wellbeing_videos WHERE is_active = true ORDER BY display_order ASC, id ASC'
+    );
+    res.json({ sessions: result.rows });
+  } catch (err) {
+    console.error('Well-being fetch error:', err.message);
+    res.json({ sessions: [] });
+  }
+});
+
 module.exports = router;

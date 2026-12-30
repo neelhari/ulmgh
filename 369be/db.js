@@ -26,6 +26,17 @@ pool.connect()
         ALTER TABLE vendors ADD COLUMN IF NOT EXISTS pan_number VARCHAR(20);
         ALTER TABLE vendors ADD COLUMN IF NOT EXISTS aadhaar_doc_url TEXT;
         ALTER TABLE vendors ADD COLUMN IF NOT EXISTS business_doc_urls JSONB DEFAULT '[]'::jsonb;
+        CREATE TABLE IF NOT EXISTS wellbeing_videos (
+          id SERIAL PRIMARY KEY,
+          title VARCHAR(255) NOT NULL,
+          duration VARCHAR(80) NOT NULL DEFAULT '10 Min',
+          description TEXT NOT NULL DEFAULT '',
+          video_url TEXT NOT NULL,
+          display_order INT NOT NULL DEFAULT 0,
+          is_active BOOLEAN NOT NULL DEFAULT TRUE,
+          created_at TIMESTAMP DEFAULT NOW(),
+          updated_at TIMESTAMP DEFAULT NOW()
+        );
       `);
     } catch (migErr) {
       console.warn('Startup migration note:', migErr.message);

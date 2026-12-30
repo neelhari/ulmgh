@@ -65,6 +65,7 @@ import { AdminAdvertisementsPage } from './pages/admin/AdminAdvertisementsPage';
 import { AdminProductRequestsPage } from './pages/admin/AdminProductRequestsPage';
 import { AdminFAQsPage } from './pages/admin/AdminFAQsPage';
 import { AdminWarehousePage } from './pages/admin/AdminWarehousePage';
+import { AdminWellbeingPage } from './pages/admin/AdminWellbeingPage';
 
 import { SupportLayout } from './components/support/SupportLayout';
 import { SupportLoginPage } from './pages/support/SupportLoginPage';
@@ -308,6 +309,7 @@ function App() {
                       <Route path="product-requests" element={<AdminProductRequestsPage />} />
                       <Route path="faqs" element={<AdminFAQsPage />} />
                       <Route path="warehouses" element={<AdminWarehousePage />} />
+                      <Route path="wellbeing" element={<AdminWellbeingPage />} />
                     </Routes>
                   </AdminLayout>
                 } />

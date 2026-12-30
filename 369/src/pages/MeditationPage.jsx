@@ -1,14 +1,53 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Header } from '../components/Header';
 import { 
   Heart, Sunrise, Leaf, Wind, Sun, Users, Clock, 
-  PlayCircle, Bell, ArrowRight, Activity, Smile, Brain, X, Languages
+  PlayCircle, Bell, ArrowRight, Activity, Smile, Brain, X, Languages, ExternalLink
 } from 'lucide-react';
+import { openExternalLink } from '../utils/externalLink';
+
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000/api';
+
+function getEmbedUrl(url) {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname.includes('youtube.com')) {
+      const v = parsed.searchParams.get('v');
+      if (v) return `https://www.youtube.com/embed/${v}?autoplay=1`;
+      if (parsed.pathname.startsWith('/shorts/')) {
+        return `https://www.youtube.com/embed/${parsed.pathname.split('/')[2]}?autoplay=1`;
+      }
+      if (parsed.pathname.startsWith('/embed/')) return url;
+    }
+    if (parsed.hostname.includes('youtu.be')) {
+      const id = parsed.pathname.slice(1);
+      if (id) return `https://www.youtube.com/embed/${id}?autoplay=1`;
+    }
+    if (parsed.hostname.includes('vimeo.com')) {
+      const id = parsed.pathname.split('/').filter(Boolean)[0];
+      if (id) return `https://player.vimeo.com/video/${id}?autoplay=1`;
+    }
+  } catch {}
+  return null;
+}
 
 export function MeditationPage() {
-  const [activeModal, setActiveModal] = useState(null);
+  const [activeSession, setActiveSession] = useState(null);
   const [lang, setLang] = useState('en');
+  const [remoteSessions, setRemoteSessions] = useState([]);
+
+  useEffect(() => {
+    fetch(`${BACKEND_URL}/general/wellbeing`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.sessions) && data.sessions.length > 0) {
+          setRemoteSessions(data.sessions);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const content = {
     en: {
@@ -74,6 +113,23 @@ export function MeditationPage() {
     { duration: '15 Min', title: 'Deep Calm', desc: 'Ideal for morning centering or evening relaxation.', color: 'from-blue-400 to-indigo-500' },
     { duration: '30 Min', title: 'Profound Peace', desc: 'A deeper dive into stillness and self-discovery.', color: 'from-violet-400 to-purple-500' },
   ];
+
+  const cardColors = [
+    'from-emerald-400 to-teal-500',
+    'from-blue-400 to-indigo-500',
+    'from-violet-400 to-purple-500',
+  ];
+
+  const displayedSessions = remoteSessions.length > 0
+    ? remoteSessions.map((s, idx) => ({
+        id: s.id,
+        duration: s.duration || '10 Min',
+        title: s.title,
+        desc: s.description || '',
+        video_url: s.video_url,
+        color: cardColors[idx % cardColors.length],
+      }))
+    : practiceOptions;
 
   return (
     <div className="bg-[#f0f9f6] min-h-screen font-sans text-gray-800 pb-20 md:pb-0 overflow-hidden relative">
@@ -198,24 +254,26 @@ export function MeditationPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {practiceOptions.map((option, idx) => (
+            {displayedSessions.map((option, idx) => (
               <motion.div
-                key={idx}
+                key={option.id || idx}
                 whileHover={{ y: -8 }}
-                className="bg-white rounded-3xl p-8 border border-gray-100 shadow-xl shadow-gray-200/40 relative overflow-hidden group cursor-pointer"
-                onClick={() => setActiveModal(option.duration)}
+                className="bg-white rounded-3xl p-8 border border-gray-100 shadow-xl shadow-gray-200/40 relative overflow-hidden group cursor-pointer flex flex-col justify-between"
+                onClick={() => setActiveSession(option)}
               >
-                <div className={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-br ${option.color} rounded-full blur-[60px] opacity-20 group-hover:opacity-40 transition-opacity`} />
-                
-                <div className="flex items-center gap-3 mb-6 relative z-10">
-                  <div className="bg-gray-50 p-3 rounded-2xl">
-                    <Clock className="w-6 h-6 text-gray-700" />
+                <div>
+                  <div className={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-br ${option.color} rounded-full blur-[60px] opacity-20 group-hover:opacity-40 transition-opacity`} />
+                  
+                  <div className="flex items-center gap-3 mb-6 relative z-10">
+                    <div className="bg-gray-50 p-3 rounded-2xl">
+                      <Clock className="w-6 h-6 text-gray-700" />
+                    </div>
+                    <span className="text-xl font-black text-gray-800">{option.duration}</span>
                   </div>
-                  <span className="text-xl font-black text-gray-800">{option.duration}</span>
+                  
+                  <h3 className="text-2xl font-bold text-[#0f4c3a] mb-3 relative z-10">{option.title}</h3>
+                  <p className="text-gray-600 mb-8 relative z-10">{option.desc}</p>
                 </div>
-                
-                <h3 className="text-2xl font-bold text-[#0f4c3a] mb-3 relative z-10">{option.title}</h3>
-                <p className="text-gray-600 mb-8 relative z-10">{option.desc}</p>
                 
                 <button className="w-full bg-gray-50 hover:bg-teal-50 text-teal-700 font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition-colors relative z-10 group-hover:bg-teal-600 group-hover:text-white">
                   <PlayCircle className="w-5 h-5" /> {t.startNowBtn}
@@ -251,47 +309,89 @@ export function MeditationPage() {
 
       </div>
 
-      {/* Audio/Video Player Modal (Placeholder for future) */}
+      {/* Audio/Video Player Modal */}
       <AnimatePresence>
-        {activeModal && (
+        {activeSession && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[200] flex items-center justify-center p-4"
-            onClick={() => setActiveModal(null)}
+            onClick={() => setActiveSession(null)}
           >
             <motion.div
               initial={{ scale: 0.9, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.9, y: 20 }}
-              className="bg-[#0f4c3a] w-full max-w-lg rounded-3xl p-8 md:p-12 text-center text-white relative shadow-2xl overflow-hidden"
+              className="bg-[#0f4c3a] w-full max-w-2xl rounded-3xl p-6 md:p-8 text-center text-white relative shadow-2xl overflow-hidden"
               onClick={e => e.stopPropagation()}
             >
               <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1518241353330-0f79754a1414?w=800&q=80')] bg-cover bg-center opacity-10 mix-blend-overlay"></div>
               
               <button 
-                onClick={() => setActiveModal(null)}
-                className="absolute top-6 right-6 text-white/60 hover:text-white bg-white/10 p-2 rounded-full backdrop-blur-md"
+                onClick={() => setActiveSession(null)}
+                className="absolute top-4 right-4 text-white/70 hover:text-white bg-white/10 p-2 rounded-full backdrop-blur-md z-20"
               >
                 <X className="w-5 h-5" />
               </button>
 
-              <div className="relative z-10">
-                <Leaf className="w-12 h-12 text-teal-300 mx-auto mb-6 opacity-80" />
-                <h3 className="text-2xl font-serif font-bold mb-2">Guided Relaxation</h3>
-                <p className="text-teal-100/80 mb-10">{activeModal} {t.sessionSub}</p>
-
-                <div className="w-32 h-32 rounded-full border-[6px] border-teal-500/30 flex items-center justify-center mx-auto mb-10 relative">
-                  <div className="w-28 h-28 rounded-full bg-teal-500/20 animate-pulse flex items-center justify-center">
-                    <PlayCircle className="w-12 h-12 text-white ml-2" />
-                  </div>
+              <div className="relative z-10 space-y-4">
+                <div className="flex items-center justify-center gap-2 text-teal-300 text-sm font-bold">
+                  <Leaf className="w-4 h-4" />
+                  <span>{activeSession.duration} {t.sessionSub}</span>
                 </div>
+                <h3 className="text-2xl font-serif font-bold">{activeSession.title || 'Guided Relaxation'}</h3>
+                {activeSession.desc && (
+                  <p className="text-sm text-teal-100/85 max-w-xl mx-auto">{activeSession.desc}</p>
+                )}
 
-                <p 
-                  className="text-sm text-teal-100/60"
-                  dangerouslySetInnerHTML={{ __html: t.comingSoon }}
-                />
+                {activeSession.video_url ? (() => {
+                  const embedUrl = getEmbedUrl(activeSession.video_url);
+                  const isMp4 = /\.(mp4|webm|ogg)(\?|$)/i.test(activeSession.video_url);
+                  return (
+                    <div className="space-y-4 pt-2">
+                      {embedUrl ? (
+                        <div className="w-full aspect-video rounded-2xl overflow-hidden bg-black shadow-lg">
+                          <iframe
+                            src={embedUrl}
+                            title={activeSession.title}
+                            className="w-full h-full"
+                            allow="autoplay; encrypted-media; picture-in-picture"
+                            allowFullScreen
+                          />
+                        </div>
+                      ) : isMp4 ? (
+                        <video
+                          src={activeSession.video_url}
+                          controls
+                          autoPlay
+                          className="w-full aspect-video rounded-2xl bg-black shadow-lg"
+                        />
+                      ) : null}
+                      <button
+                        type="button"
+                        onClick={() => openExternalLink(activeSession.video_url)}
+                        className="inline-flex items-center justify-center gap-2 bg-white text-[#0f4c3a] font-bold px-6 py-3 rounded-full hover:bg-teal-50 transition-colors shadow-md text-sm"
+                      >
+                        <PlayCircle className="w-4 h-4" />
+                        Open Video Link
+                        <ExternalLink className="w-4 h-4" />
+                      </button>
+                    </div>
+                  );
+                })() : (
+                  <div className="py-6">
+                    <div className="w-28 h-28 rounded-full border-[6px] border-teal-500/30 flex items-center justify-center mx-auto mb-6">
+                      <div className="w-24 h-24 rounded-full bg-teal-500/20 animate-pulse flex items-center justify-center">
+                        <PlayCircle className="w-10 h-10 text-white ml-1" />
+                      </div>
+                    </div>
+                    <p
+                      className="text-sm text-teal-100/70"
+                      dangerouslySetInnerHTML={{ __html: t.comingSoon }}
+                    />
+                  </div>
+                )}
               </div>
             </motion.div>
           </motion.div>
