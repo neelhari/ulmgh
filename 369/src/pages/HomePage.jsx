@@ -157,99 +157,6 @@ const AnimatedBannerCarousel = () => {
   );
 };
 
-const GroupedCategories = () => {
-  const groups = [
-    {
-      title: "Grocery",
-      items: [
-        { name: "Fresh fruits", img: "https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=200&q=80" },
-        { name: "Fresh vegetables", img: "https://images.unsplash.com/photo-1566385101042-1a0aa0c1268c?w=200&q=80" },
-        { name: "Atta, rice & dal", img: "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=200&q=80" },
-        { name: "Oil, Ghee & masala", img: "https://images.unsplash.com/photo-1620860228392-f04b2b2a60a7?w=200&q=80" },
-        { name: "Dairy, bread & eggs", img: "https://images.unsplash.com/photo-1628088062854-d1870b455389?w=200&q=80" },
-        { name: "Cereals & dry fruits", img: "https://images.unsplash.com/photo-1596422846543-74c6fb0e3148?w=200&q=80" },
-        { name: "Chicken, fish & meats", img: "https://images.unsplash.com/photo-1587595431973-160d0d94add1?w=200&q=80" },
-        { name: "Instant & frozen food", img: "https://images.unsplash.com/photo-1590412200988-a436970781fa?w=200&q=80" }
-      ]
-    },
-    {
-      title: "Snacks & drinks",
-      items: [
-        { name: "Chips & namkeens", img: "https://images.unsplash.com/photo-1566478989037-e924e526d15a?w=200&q=80" },
-        { name: "Drinks & juices", img: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=200&q=80" },
-        { name: "Bakery & biscuits", img: "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=200&q=80" },
-        { name: "Sweets", img: "https://images.unsplash.com/photo-1551024601-bec78aea704b?w=200&q=80" },
-        { name: "Chocolates", img: "https://images.unsplash.com/photo-1548907040-4baa42d10919?w=200&q=80" },
-        { name: "Ice creams", img: "https://images.unsplash.com/photo-1570197781417-0f5a2f5ed9cd?w=200&q=80" },
-        { name: "Sauces & spreads", img: "https://images.unsplash.com/photo-1584228695015-fa8340d859d5?w=200&q=80" },
-        { name: "Tea, coffee", img: "https://images.unsplash.com/photo-1559525839-b184a4d698c7?w=200&q=80" }
-      ]
-    },
-    {
-      title: "Beauty & personal care",
-      items: [
-        { name: "Bath & body", img: "https://images.unsplash.com/photo-1608248593842-8021f92e2124?w=200&q=80" },
-        { name: "Hair care", img: "https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?w=200&q=80" },
-        { name: "Skin care", img: "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=200&q=80" },
-        { name: "Fragrances", img: "https://images.unsplash.com/photo-1594035910387-fea47794261f?w=200&q=80" }
-      ]
-    }
-  ];
-
-  return (
-    <div className="w-full my-6 flex flex-col gap-6 md:gap-8">
-      {groups.map((group, idx) => (
-        <div key={idx} className="bg-white px-3 py-5 md:px-6 md:py-6 rounded-[24px] shadow-sm border border-gray-100">
-          <h3 className="text-[19px] font-extrabold text-gray-900 mb-5">{group.title}</h3>
-          <div className="grid grid-cols-4 gap-x-2 gap-y-5">
-            {group.items.map((item, itemIdx) => (
-              <div key={itemIdx} className="flex flex-col items-center cursor-pointer group">
-                <div className="w-[70px] h-[70px] sm:w-[80px] sm:h-[80px] md:w-[90px] md:h-[90px] rounded-[18px] bg-[#fff5f8] p-2 mb-2 group-hover:scale-105 group-hover:bg-pink-100 transition-all duration-300 relative overflow-hidden flex items-center justify-center">
-                  <img src={item.img} alt={item.name} onError={(e) => { e.target.onerror = null; e.target.src = 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=200&q=80'; }} className="w-[85%] h-[85%] object-contain mix-blend-multiply drop-shadow-sm group-hover:scale-110 transition-transform duration-300" />
-                </div>
-                <span className="text-[11px] md:text-[13px] font-bold text-gray-800 text-center leading-tight line-clamp-2 px-0.5">
-                  {item.name}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-};
-
-const ShopByStore = () => {
-  const stores = [
-    { name: "Gift store", img: "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=200&q=80", bg: "bg-pink-100" },
-    { name: "Pooja store", img: "https://images.unsplash.com/photo-1614217154211-13da74be0a1a?w=200&q=80", bg: "bg-amber-100" },
-    { name: "Travel store", img: "https://images.unsplash.com/photo-1551524162-849553f1d93b?w=200&q=80", bg: "bg-blue-100" },
-    { name: "Snacks store", img: "https://images.unsplash.com/photo-1621939514649-280e2ee25f60?w=200&q=80", bg: "bg-red-50" },
-    { name: "Sports store", img: "https://images.unsplash.com/photo-1518605368461-1e12d1b54a2a?w=200&q=80", bg: "bg-red-100" },
-    { name: "Pet store", img: "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=200&q=80", bg: "bg-orange-100" },
-    { name: "Auto store", img: "https://images.unsplash.com/photo-1600868843232-a9b0c9fbf8f0?w=200&q=80", bg: "bg-yellow-100" },
-    { name: "House of Flipkart", img: "https://images.unsplash.com/photo-1616401784845-180882ba9ba8?w=200&q=80", bg: "bg-cyan-50" },
-  ];
-
-  return (
-    <div className="w-full my-6 px-4">
-      <h3 className="text-[20px] font-extrabold text-gray-900 mb-5 tracking-tight">Shop by store</h3>
-      <div className="grid grid-cols-4 gap-x-3 gap-y-6">
-        {stores.map((store, idx) => (
-          <div key={idx} className="flex flex-col items-center cursor-pointer group">
-            <div className={`w-[75px] h-[75px] sm:w-[85px] sm:h-[85px] md:w-[100px] md:h-[100px] rounded-[22px] ${store.bg} p-2.5 mb-2.5 group-hover:scale-105 group-hover:shadow-sm transition-all duration-300 relative overflow-hidden flex items-center justify-center`}>
-              <img src={store.img} alt={store.name} onError={(e) => { e.target.onerror = null; e.target.src = 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=200&q=80'; }} className="w-[95%] h-[95%] object-cover rounded-[12px] mix-blend-multiply group-hover:scale-110 transition-transform duration-300" />
-            </div>
-            <span className="text-[12px] md:text-[14px] font-bold text-gray-900 text-center leading-[1.2] px-0.5">
-              {store.name.split(' ').map((word, i) => <React.Fragment key={i}>{word}<br/></React.Fragment>)}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
 export function HomePage() {
   const container = useRef(null);
   const navigate = useNavigate();
@@ -308,7 +215,7 @@ export function HomePage() {
         {/* 2. Categories Grid */}
         <div className="animate-section px-2 md:px-3 mt-6 mb-4">
           <div className="bg-white rounded-[20px] md:rounded-[24px] shadow-sm border border-gray-100 p-2.5 md:p-6">
-            <div className="grid grid-cols-5 gap-y-5 gap-x-1 sm:gap-x-2 md:gap-x-4">
+            <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-y-5 gap-x-1 sm:gap-x-2 md:gap-x-4">
               {/* "All Categories" Item */}
               <Link to="/category/all" className="flex flex-col items-center gap-2 cursor-pointer group">
                 <div className="w-14 h-14 md:w-16 md:h-16 rounded-full bg-[#f0f4ff] flex items-center justify-center transition-transform group-hover:scale-105 overflow-hidden p-3">
@@ -317,7 +224,7 @@ export function HomePage() {
                 <span className="text-[10px] md:text-[12px] font-medium text-gray-800 text-center leading-tight">All Categories</span>
               </Link>
               
-              {categories.slice(0, 8).map((cat, idx) => {
+              {categories.map((cat, idx) => {
                 const bgColors = ['bg-[#e8f5e9]', 'bg-[#e3f2fd]', 'bg-[#fce4ec]', 'bg-[#fff3e0]', 'bg-[#fff8e1]', 'bg-[#e0f2f1]', 'bg-[#f3e5f5]', 'bg-[#ffebee]', 'bg-[#eceff1]'];
                 const bg = bgColors[idx % bgColors.length];
                 return (
@@ -477,8 +384,6 @@ export function HomePage() {
           </div>
         </div>
 
-        {/* Shop By Store Section */}
-        <ShopByStore />
 
         {/* 5. Sponsored Banner */}
         <div className="animate-section px-3 mb-10">
@@ -704,8 +609,6 @@ export function HomePage() {
             </div>
           )}
 
-          {/* Grouped Individual Categories */}
-          <GroupedCategories />
 
           {/* Beautiful Collections */}
           {/* <div className="pt-2">
