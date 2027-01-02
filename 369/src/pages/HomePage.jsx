@@ -103,8 +103,8 @@ const AnimatedBannerCarousel = () => {
           return (
           <div key={banner.id || idx} onClick={() => handleBannerClick(banner)} className={`w-full shrink-0 snap-center relative ${banner.link_url ? 'cursor-pointer' : ''}`}>
             {isCustom ? (
-               <div className="w-full h-[200px] sm:h-[280px] md:h-[360px] lg:h-[400px] relative overflow-hidden bg-gray-50 flex items-center justify-center">
-                 <img src={banner.image_url} alt={banner.title || 'Banner'} className="w-full h-full object-cover" />
+               <div className="w-full relative overflow-hidden bg-gray-50 flex items-center justify-center">
+                 <img src={banner.image_url} alt={banner.title || 'Banner'} className="w-full h-auto max-h-[540px] object-contain block" />
                </div>
             ) : (
             <div className={`w-full h-[200px] sm:h-[280px] md:h-[360px] lg:h-[400px] ${banner.bg} p-5 md:px-12 flex items-center relative overflow-hidden`}>
