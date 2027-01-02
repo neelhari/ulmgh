@@ -543,7 +543,7 @@ export function Header({ variant = 'default', title, showShare = false, hideSear
           )}
         </AnimatePresence>
 
-        <div style={{ height: effectiveHideSearch ? 'calc(90px + env(safe-area-inset-top, 0px))' : 'calc(210px + env(safe-area-inset-top, 0px))' }} />
+        <div style={{ height: effectiveHideSearch ? 'calc(90px + env(safe-area-inset-top, 0px))' : 'calc(194px + env(safe-area-inset-top, 0px))' }} />
         <header
           className={`fixed top-0 left-0 z-50 w-full pb-3 ${effectiveHideSearch ? 'bg-transparent' : 'bg-white shadow-sm border-b border-gray-100'}`}
           style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
